@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
     <title>Matematum</title>
+    <meta name="matematum-release" content="8">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -407,6 +408,87 @@
             .mode-btn { font-size: .76rem; gap: 5px; }
             .param > label { font-size: .68rem; letter-spacing: 0; }
         }
+
+        /* Составные примеры: два прежних ряда занимают выбор уровня и образец. */
+        #difficulty[hidden],#ranges[hidden],#levels[hidden],#veil[hidden] {display:none!important}
+        #setup-screen.compound-mode .menu-content {isolation:isolate;font-weight:700}
+        #setup-screen.compound-mode {overscroll-behavior:none;overflow:clip;overflow-clip-margin:36px}
+        .compound-mode h1,.compound-mode .block-title,#setup-screen.compound-mode button.main-btn { -webkit-text-stroke:.45px currentColor }
+        .compound-mode .mode-btn {font-size:.875rem; color:#c0c3ce}
+        .compound-mode .mode-btn svg {color:#9a9eae}
+        .compound-mode .mode-btn.active {color:#fff}
+        .compound-mode .mode-btn.active svg {color:#66aeff}
+        .compound-mode .compound-param label {font-size:.81rem}
+        .compound-mode button:focus-visible,.compound-mode .picker:focus-visible {outline:2px solid #a3d8ff;outline-offset:3px}
+        .compound-mode button {touch-action:manipulation}
+        #difficulty {position:relative}
+        .difficulty-body {height:96px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:50px minmax(0,1fr);gap:2px}
+        .select-wrap {position:relative;min-width:0}
+        .difficulty-btn,.level,.refresh {appearance:none;cursor:pointer;background:none;font:inherit;color:inherit;border:0;padding:0}
+        .difficulty-btn {display:flex;align-items:center;width:100%;height:100%;border-radius:14px;padding:0 14px 0 12px;border:1px solid #438ffc;
+            background:linear-gradient(180deg,#303641,#232937);
+            box-shadow:inset 0 1px 0 #ffffff17, 0 0 0 1px #3d8bff26,0 6px 15px -9px #2583fd8c;
+            font-size:1.04rem;gap:14px}
+        #chosen-name,.level-name {display:flex;gap:12px;align-items:center;white-space:nowrap}
+        .rank {display:grid;place-items:center;flex:none;width:28px;height:28px;color:#a6cfff;background:#35445d;box-shadow:inset 0 0 0 1px #649dfb26;border-radius:9px;font-size:16px;font-variant-numeric:tabular-nums;line-height:1;font-weight:700}
+        #chosen-name .rank,.level[aria-selected="true"] .rank {color:white;background:linear-gradient(180deg,#3b9eff,#0979ef);box-shadow:inset 0 1px 0 #ffffff4d,0 2px 6px #051e4d7a}
+        #strength {display:flex;align-items:flex-end;gap:3px;margin-left:auto}
+        #strength i {display:block;width:4px;border-radius:1.5px;background:#515865}
+        #strength .on {background:#62acff}
+        .chevron {flex:none;color:#b4d7ff;transition:transform .18s ease}
+        .difficulty-btn[aria-expanded=true] .chevron {transform:rotate(180deg)}
+        .sample-line {display:flex;position:relative;align-items:center;justify-content:center;min-width:0;padding:0 44px 0 8px;line-height:1.27}
+        #example {text-align:center;display:block;font-variant-numeric:tabular-nums;letter-spacing:.25px;color:#d9deeb;overflow-wrap:normal;max-width:100%;font-size:17px}
+        #example span {white-space:nowrap;display:inline-block}
+        #example .symbol {font-style:normal;color:#81bbff}
+        .refresh {display:grid;place-items:center;position:absolute;right:-1px;top:50%;transform:translateY(-50%);height:44px;width:44px;color:#76b3ff;border-radius:50%}
+        .refresh svg {width:20px;height:20px}
+        .refresh:active svg {transform:rotate(80deg)}
+        .level-list {position:absolute;top:calc(100% + 6px);left:calc(-1 * var(--edge,15px));right:calc(-1 * var(--edge,15px));z-index:4;background:linear-gradient(170deg,#30323b 0%,#20222a 100%);
+            padding:6px;border:1px solid #4b5161;border-radius:20px;box-shadow:0 16px 32px 3px #010309ba,0 6px 12px #010309ae,inset 0 1px 0 #ffffff17;transform-origin:top;animation:openMenu .14s ease-out}
+        .level-list.up {bottom:calc(100% + 6px);top:auto;transform-origin:bottom}
+        .level {height:50px;display:flex;align-items:center;width:100%;font-size:16px;padding:0 calc(9px + var(--edge,15px)) 0 calc(6px + var(--edge,15px));position:relative;gap:8px;border-radius:11px;color:#f1f3fb;text-align:left}
+        .level:not([aria-selected="true"]) + .level:not([aria-selected="true"])::before {position:absolute;left:calc(46px + var(--edge,15px));right:18px;top:0;content:"";height:1px;background:#ffffff13}
+        .level small {margin-left:auto;font:inherit;font-size:15px;letter-spacing:.1px;font-variant-numeric:tabular-nums;color:#b5bbcc;white-space:nowrap}
+        .level .tick {visibility:hidden;width:20px;height:20px;flex:none}
+        .level[aria-selected=true] {background:linear-gradient(90deg,#234575,#243c60);color:white;box-shadow:inset 0 0 0 1px #468dfd55}
+        .level[aria-selected=true] small,.level[aria-selected=true] .tick {color:#a7d2ff;visibility:visible}
+        .level[aria-selected=true] .tick {color:#78baff}
+        .level:focus-visible {outline:2px solid #8fc6ff;outline-offset:-2px}
+        @media(hover:hover) {.level:not([aria-selected=true]):hover {background:#ffffff0b} .difficulty-btn:hover{border-color:#85baff} .refresh:hover {color:#b4d4ff}}
+        #veil {position:fixed;inset:0;z-index:8;background:rgba(1,3,9,.48);touch-action:none}
+        #difficulty.open {z-index:10}
+        #difficulty.open .sample-line {visibility:hidden}
+        #difficulty.open::after {position:absolute;inset:0;content:"";z-index:0}
+        #difficulty.open .select-wrap {z-index:1}
+        #difficulty.open .block-title {color:#c8ccda}
+        .menu-tight .difficulty-body {height:94px;grid-template-rows:48px minmax(0,1fr)}
+        #app-viewport.menu-tight .level {height:44px}
+        .menu-compact .level {height:46px}
+        @keyframes openMenu {from {opacity:0;transform:translateY(-3px) scale(.98)}}
+        @media (prefers-reduced-motion:reduce) {.compound-mode *{animation:none!important;transition:none!important}}
+        @media(max-width:370px) {
+            .compound-mode .mode-btn{font-size:.8rem}
+            .level,.difficulty-btn {font-size:15px}
+            .level {gap:4px;padding-right:4px}
+            .level small {font-size:13px}
+            .level-name{gap:7px}
+            .sample-line {padding-left:0;padding-right:39px}
+            .refresh {right:-6px}
+            .compound-mode #stats-corner-btn {width:40px;height:40px;top:2px}
+        }
+        @media (max-width:340px) {.level small {font-size:12px} .level{font-size:14px} .level-name{gap:6px}.level .tick{width:16px}.level .rank{width:24px;height:24px;font-size:14px}}
+        .menu-compact #difficulty {--edge:13px}
+        #setup-screen.compound-mode {--text-dim:#a1a4b0;--text-muted:#a5a9b8}
+        #example.dense span {display:inline;white-space:normal}
+        #example.dense {line-height:1.16;letter-spacing:-.25px!important}
+        #word-card.compound-card {flex-shrink:0}
+        #word-card.compound-card.tight {min-height:0;padding:29px 0;margin-bottom:8px}
+        #word-card.compound-card.tight #progress {top:7px;font-size:.8rem}
+        #word-card.compound-card.tight #card-timer {bottom:7px;font-size:.8rem}
+        .mode-caption.has-level {white-space:normal;text-align:center;letter-spacing:.85px}
+        #res-range.has-level,#det-range.has-level {text-align:right;margin-left:10px}
+        @media(max-width:370px) {#res-range.has-level,#det-range.has-level {font-size:1rem}}
     </style>
 </head>
 <body>
@@ -439,7 +521,27 @@
                     </div>
                 </div>
 
-                <div class="settings-block">
+                <section id="difficulty" class="settings-block" aria-labelledby="difficulty-title" hidden>
+                    <div class="block-title" id="difficulty-title">Сложность</div>
+                    <div class="difficulty-body">
+                        <div class="select-wrap">
+                            <button type="button" class="difficulty-btn" aria-labelledby="difficulty-title chosen-name" id="choose" aria-controls="levels" aria-expanded="false" aria-haspopup="listbox">
+                                <span id="chosen-name"></span>
+                                <span id="strength" aria-hidden="true"></span>
+                                <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <div class="level-list" role="listbox" aria-labelledby="difficulty-title" id="levels" hidden></div>
+                        </div>
+                        <div class="sample-line">
+                            <output id="example" aria-label="Образец задания"></output>
+                            <button type="button" class="refresh" aria-label="Другой пример" title="Другой пример">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v5h-5M4 19v-5h5"/><path d="M4.6 9a8 8 0 0 1 13.1-2.7L20 9M4 15l2.3 2.7A8 8 0 0 0 19.4 15"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                <div id="veil" hidden></div>
+                <div class="settings-block" id="ranges">
                     <div class="block-title">ДИАПАЗОН</div>
                     <div class="mode-grid cols3">
                         <button class="mode-btn range-btn active" onclick="setRange(0, this)">1 - 100</button>
@@ -563,6 +665,333 @@
         </div>
     </div>
 
+    <script id="compound-generator">
+// Один генератор на партию. Предпросмотр получает отдельный экземпляр.
+// Внутри все значения в десятых долях. Справа от × и : всегда целое число.
+const Compound = (() => {
+    // term — отдельное слагаемое или вычитаемое. mul — два множителя.
+    // div — частное и делитель, их произведение даёт делимое.
+    const levels = [
+        { name: 'Лёгкий',      term: [10, 99],     mul: [[3, 9], [3, 9]],       div: [[3, 9], [3, 9]] },
+        { name: 'Средний',     term: [100, 499],   mul: [[11, 49], [3, 9]],     div: [[14, 56], [3, 9]] },
+        { name: 'Сложный',     term: [500, 999],   mul: [[11, 39], [11, 39]],   div: [[21, 69], [11, 31]] },
+        { name: 'Продвинутый', term: [1000, 4999], mul: [[31, 79], [21, 59]],   div: [[34, 94], [21, 59]] },
+        { name: 'Эксперт',     term: [5000, 9999], mul: [[101, 199], [31, 99]], div: [[101, 199], [31, 99]] }
+    ];
+    const operations = ['add', 'sub', 'mul', 'div'];
+    const digits = [1, 3, 7, 9];
+    const pools = new Map();
+    // Бюджет произведения только дополнительных множителей (от 0 до 8).
+    // Не зависит от основной пары: предел растёт вместе с уровнем.
+    const extraProducts = [1, 9, 81, 216, 480, 900, 1600, 2600, 4096];
+
+    function integers([lo, hi]) {
+        return Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+    }
+
+    // Конечные наборы допустимых пар. Заполняются только для выбранного уровня.
+    function poolFor(level, frac) {
+        const key = level * 2 + Number(frac);
+        if (pools.has(key)) return pools.get(key);
+        const rules = levels[level];
+        const useful = n => n % 10 !== 0 && (!(level >= 2 || frac) || n % 5 !== 0);
+        const factors = range => integers(range).filter(useful);
+        const pool = {
+            term: integers(rules.term).filter(n => n % 10 !== 0),
+            left: factors(rules.mul[0]), right: factors(rules.mul[1]),
+            div: [], starts: new Map(), divisors: factors(rules.div[1])
+        };
+        for (const q of factors(rules.div[0])) {
+            for (const d of factors(rules.div[1])) {
+                const [lo, hi] = rules.term;
+                if (level && (q * d < lo || (q * 10 + (frac ? 9 : 0)) * d > hi * 10)) continue;
+                pool.div.push([q, d]);
+                if (!pool.starts.has(q)) pool.starts.set(q, []);
+                pool.starts.get(q).push(d);
+            }
+        }
+        pools.set(key, pool);
+        return pool;
+    }
+
+    function create(keys, level, frac, count, random = Math.random) {
+        if (!Number.isInteger(level) || !levels[level] || typeof frac !== "boolean" || !Number.isInteger(count) || count < 3 || count > 10 ||
+            !Array.isArray(keys) || !keys.length || keys.some(k => !operations.includes(k)) || new Set(keys).size !== keys.length) {
+            throw new RangeError('Некорректные настройки составного примера');
+        }
+        keys = keys.slice();
+        const rules = levels[level], pool = poolFor(level, frac);
+        const usage = { add: 0, sub: 0, mul: 0, div: 0 };
+        const recent = [];
+        const pick = arr => arr[Math.floor(random() * arr.length)];
+        function shuffled(items) {
+            const result = items.slice();
+            for (let i = result.length - 1; i > 0; --i) {
+                const j = Math.floor(random() * (i + 1));
+                [result[i], result[j]] = [result[j], result[i]];
+            }
+            return result;
+        }
+
+        // Разница частоты операций за партию не превышает единицы.
+        // Сначала распределяем × и : по разным слагаемым, совмещаем лишь при необходимости.
+        function plan() {
+            const order = shuffled(keys).sort((a, b) => usage[a] - usage[b]);
+            const counts = { add: 0, sub: 0, mul: 0, div: 0 };
+            for (let i = 0; i < count - 1; i++) counts[order[i % order.length]]++;
+            const signs = shuffled([...Array(counts.add).fill('add'), ...Array(counts.sub).fill('sub')]);
+            if (!signs.length) {
+                const firstMul = counts.mul === counts.div ? random() < 0.5 : counts.mul > counts.div;
+                const ops = Array.from({ length: count - 1 }, (_, i) => {
+                    if (!counts.mul) return 'div';
+                    if (!counts.div) return 'mul';
+                    return (i % 2 === 0) === firstMul ? 'mul' : 'div';
+                });
+                return { signs, blocks: [ops] };
+            }
+            // При наличии +/− действий каждого из видов × и : максимум signs.length + 1.
+            const blocks = Array.from({ length: signs.length + 1 }, () => []);
+            for (let i = 0; i < counts.mul; i++) blocks[i].push('mul');
+            for (let i = 0; i < counts.div; i++) blocks[blocks.length - 1 - i].unshift('div');
+            const groups = shuffled(blocks);
+            // При вычитании удобнее восстановить отдельное число или произведение.
+            // Делаем это до перемешивания порядка × и : внутри остальных групп.
+            if (!counts.add) {
+                const cost = ops => !ops.length ? 0 : ops.includes('mul') ? 1 : 2;
+                groups.sort((a, b) => cost(a) - cost(b));
+            }
+            for (let i = 1; i < groups.length; i++) {
+                if (groups[i].length === 2 && random() < 0.5) groups[i].reverse();
+            }
+            return { signs, blocks: groups };
+        }
+
+        // Для длинных × и : сохраняем основную пару уровня. Дополнительные
+        // коэффициенты ограничивают рост числа до восьми цифр даже на 10 числах.
+        function pure(op, length, digit) {
+            const mul = op === 'mul';
+            const [a, b] = mul ? [pick(pool.left), pick(pool.right)] : pick(pool.div);
+            const base = a * 10 + digit;
+            let peak = base * b;
+            const factors = [b];
+            let budget = extraProducts[length - 1];
+            for (let i = 1; i < length; i++) {
+                const left = length - i - 1;
+                // После выбранного коэффициента в остаток всегда помещается
+                // чередование 2 и 3. Одинаковых соседних множителей не будет.
+                const max = Math.ceil(budget ** (1 / (left + 1))) + 1;
+                const candidates = [2, 3, 4, 6, 7, 8, 9].filter(n => {
+                    const reserve = 6 ** Math.floor(left / 2) * (left % 2 ? (n === 2 ? 3 : 2) : 1);
+                    if (level >= 2 && length <= 3 && n === 2) return false;
+                    return n !== factors.at(-1) && n <= max && n * reserve <= budget;
+                });
+                const n = pick(candidates);
+                budget = Math.floor(budget / n);
+                peak *= n;
+                factors.push(n);
+            }
+            if (!mul) factors.reverse();
+            return {
+                numbers: [mul ? base : peak, ...factors.map(n => n * 10)],
+                value: mul ? peak : base
+            };
+        }
+
+        // Чередование × и : без +/−. Идём от частного к следующему частному.
+        // Не допускаем возврата к уже полученному числу, даже через несколько шагов.
+        function alternating(ops, digit) {
+            const startsDiv = ops[0] === 'div';
+            const [low, high] = rules.mul[0];
+            const ceiling = level === 0 ? 18 : high;
+            const allowed = value => Boolean(value % 10) === Boolean(digit);
+            const seen = new Set(), numbers = [];
+            // Кандидаты, которые ведут к одному и тому же частному, проверяем
+            // вместе. Не перебираем одно и то же продолжение для каждого масштаба.
+            const edges = new Map();
+            function transitions(value) {
+                if (edges.has(value)) return edges.get(value);
+                const byValue = new Map();
+                for (const m of pool.right) {
+                    const peak = value * m;
+                    if (!allowed(peak)) continue;
+                    for (const d of pool.divisors) {
+                        if (m === d || peak % d || d * 10 === value) continue;
+                        if (level >= 2 && (d % m === 0 || m % d === 0)) continue;
+                        const next = peak / d;
+                        if (next < low * 10 || next >= (ceiling + 1) * 10 || !allowed(next)) continue;
+                        if (level >= 2 && Math.floor(next / 10) % 5 === 0) continue;
+                        if (!byValue.has(next)) byValue.set(next, []);
+                        byValue.get(next).push([m, d]);
+                    }
+                }
+                const candidates = shuffled([...byValue]);
+                edges.set(value, candidates);
+                return candidates;
+            }
+            // Один и тот же множитель и делитель сократились бы даже через
+            // несколько действий. По ходу подбора исключаем такие пары.
+            function cancels(n, op) {
+                for (let j = 0; j < numbers.length; j++) {
+                    if (numbers[j] === n * 10 && (j ? ops[j - 1] : 'mul') !== op) return true;
+                }
+                return false;
+            }
+            // Сначала проверяем достижимость нужного числа разных частных.
+            // Один тупик может соответствовать тысячам наборов коэффициентов.
+            function hasPath(value, i) {
+                if (i + 1 >= ops.length) return true;
+                for (const [next] of transitions(value)) {
+                    if (seen.has(next)) continue;
+                    seen.add(next);
+                    const ok = hasPath(next, i + 2);
+                    seen.delete(next);
+                    if (ok) return true;
+                }
+                return false;
+            }
+            function extend(value, i) {
+                if (i === ops.length) return value;
+                if (i + 1 === ops.length) {
+                    const factors = pool.right.filter(n => !seen.has(value * n) && allowed(value * n) && !cancels(n, 'mul'));
+                    if (!factors.length) return null;
+                    const m = pick(factors);
+                    numbers.push(m * 10);
+                    return value * m;
+                }
+                for (const [next, pairs] of transitions(value)) {
+                    if (seen.has(next)) continue;
+                    for (const [m, d] of shuffled(pairs)) {
+                        if (seen.has(value * m) || cancels(m, 'mul') || cancels(d, 'div')) continue;
+                        seen.add(value * m); seen.add(next);
+                        numbers.push(m * 10, d * 10);
+                        const end = extend(next, i + 2);
+                        if (end) return end;
+                        seen.delete(value * m); seen.delete(next);
+                        numbers.length -= 2;
+                    }
+                }
+                return null;
+            }
+            // Конечный перебор с возвратом. Если первое частное не подходит,
+            // меняем его, а не подставляем множитель или делитель 1.
+            const starts = startsDiv ? [...pool.starts.keys()] : pool.left;
+            for (const a of shuffled(starts)) {
+                const x = a * 10 + digit;
+                seen.clear(); seen.add(x);
+                if (!hasPath(x, startsDiv ? 1 : 0)) continue;
+                for (const d of (startsDiv ? shuffled(pool.starts.get(a)) : [1])) {
+                    seen.clear(); seen.add(x); numbers.length = 0;
+                    if (startsDiv) {
+                        numbers.push(x * d, d * 10); seen.add(x * d);
+                    } else numbers.push(x);
+                    const result = extend(x, startsDiv ? 1 : 0);
+                    if (result) return { numbers, value: result };
+                }
+            }
+            throw new Error('В таблице уровня отсутствует точная цепочка');
+        }
+
+        function block(ops, digit) {
+            if (!ops.length) {
+                const value = pick(pool.term) * 10 + digit;
+                return { numbers: [value], value };
+            }
+            if (ops.length === 1 || ops[0] === ops[1]) return pure(ops[0], ops.length, digit);
+            return alternating(ops, digit);
+        }
+
+        function lowestBalance(parts, signs) {
+            let sum = parts[0].value, min = sum;
+            for (let i = 1; i < parts.length; i++) {
+                sum += signs[i - 1] === 'add' ? parts[i].value : -parts[i].value;
+                min = Math.min(min, sum);
+            }
+            return min;
+        }
+
+        function assemble({ signs, blocks }) {
+            const decimal = frac ? Math.floor(random() * blocks.length) : -1;
+            let parts = blocks.map((ops, i) => ({ ops, ...block(ops, i === decimal ? pick(digits) : 0) }));
+            let min = lowestBalance(parts, signs);
+            if (min < 20 && signs.includes('add')) {
+                // Сначала пробуем перестановку без изменения самих чисел. Положительных
+                // групп с учётом первой не меньше, чем отрицательных. Каждой вычитаемой
+                // группе сопоставляем более крупную положительную.
+                const sorted = parts.slice().sort((a, b) => a.value - b.value);
+                if (sorted.at(-1).value - sorted[0].value >= 20) {
+                    const negatives = signs.filter(s => s === 'sub').length;
+                    parts = [sorted.pop()];
+                    signs = [];
+                    for (let i = 0; i < negatives; i++) {
+                        if (i) { signs.push('add'); parts.push(sorted.pop()); }
+                        signs.push('sub'); parts.push(sorted.shift());
+                    }
+                    for (const part of sorted) { signs.push('add'); parts.push(part); }
+                    min = lowestBalance(parts, signs);
+                }
+            }
+            if (min < 20) {
+                // Цепочка вычитаний: увеличиваем лишь начальное число. Все
+                // вычитаемые, точность деления и дробная часть сохраняются.
+                const first = parts[0], ops = first.ops;
+                // В первом блоке с последующим вычитанием возможны только x, x×m, x:d, x:d×m.
+                const d = ops[0] === 'div' ? first.numbers[1] / 10 : 1;
+                const m = ops.at(-1) === 'mul' ? first.numbers.at(-1) / 10 : 1;
+                let extra = Math.ceil((first.value - min) / (10 * m));
+                // Не превращаем ведущий множитель в круглое число.
+                if (m > 1 && d === 1) {
+                    const step = level >= 2 || frac ? 5 : 10;
+                    if ((Math.floor(first.numbers[0] / 10) + extra) % step === 0) extra++;
+                }
+                first.numbers[0] += extra * 10 * d;
+                first.value += extra * 10 * m;
+            }
+            const numbers = [], ops = [], values = new Set(), totals = new Set();
+            let balance = 0, clean = true;
+            parts.forEach((part, i) => {
+                if (i) ops.push(signs[i - 1]);
+                ops.push(...part.ops); numbers.push(...part.numbers);
+                balance += signs[i - 1] === 'sub' ? -part.value : part.value;
+                if (values.has(part.value) || totals.has(balance)) clean = false;
+                values.add(part.value); totals.add(balance);
+            });
+            return { numbers, operations: ops, ans10: balance, clean };
+        }
+
+        // Выбор структуры не зависит от того, сколько раз подбирались числа.
+        return function next() {
+            const structure = plan();
+            let best, signature;
+            const source = random;
+            // После серии совпадений перебираем воспроизводимые варианты той же
+            // структуры. Даже при постоянном входном числе не берём пример с
+            // одинаковыми группами или с возвратом к прежней сумме.
+            let seed = 0x9e3779b9;
+            function alternative() {
+                seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+                return seed / 4294967296;
+            }
+            try {
+                for (let i = 0; i < 152; i++) {
+                    if (i === 24) random = alternative;
+                    const p = assemble(structure);
+                    if (!p.clean) continue;
+                    const id = p.numbers.join(',') + '|' + p.operations.join(',');
+                    best = p; signature = id;
+                    if (!recent.includes(id)) break;
+                }
+            } finally { random = source; }
+            if (!best) throw new Error('В таблице уровня отсутствует пример без повторов');
+            for (const op of best.operations) usage[op]++;
+            recent.push(signature);
+            if (recent.length > 12) recent.shift();
+            return { numbers: best.numbers, operations: best.operations, ans10: best.ans10 };
+        };
+    }
+
+    return { names: levels.map(level => level.name), create };
+})();
+    </script>
     <script>
         const viewport = window.visualViewport;
         const appContainer = document.getElementById('app-viewport');
@@ -580,6 +1009,7 @@
             const menu = setup.querySelector('.menu-content');
             const values = Object.keys(wheels).map(key => [key, getWheelValue(key)]);
             menu.style.transform = '';
+            menu.style.zoom = '';
             const variants = [[false, false, false], [true, false, false], [true, true, false], [true, true, true]];
             let available = 0;
             for (const [compact, tight, short] of variants) {
@@ -592,8 +1022,14 @@
                 if (menu.offsetHeight <= available) break;
             }
             // Очень низкая область во время скрытия клавиатуры тоже не обрезает меню.
-            if (menu.offsetHeight > available) menu.style.transform = `scale(${available / menu.offsetHeight})`;
+            if (menu.offsetHeight > available) {
+                const ratio = available / menu.offsetHeight;
+                if (compoundMode) menu.style.zoom = ratio;
+                else menu.style.transform = `scale(${ratio})`;
+            }
             values.forEach(([key, value]) => setWheelValue(key, value));
+            updateSample();
+            alignLevels();
         }
         function resizeHandler() {
             if (!viewport) return;
@@ -622,27 +1058,7 @@
         const RANGE_NAMES = ['1 - 100', '100 - 500', '500 - 1k', '1k - 5k', '5k - 10k'];
 
         /* GEN:BEGIN */
-        // Генератор примеров. Все числа хранятся в десятых долях (×10) — без плавающей точки.
-        // Правило: «крупное» число примера лежит в выбранном диапазоне [lo, hi],
-        // все числа примера не превышают hi:
-        //   сложение  — сумма в диапазоне, слагаемые 20–80% от неё;
-        //   вычитание — уменьшаемое в диапазоне, вычитаемое 20–80% от него;
-        //   умножение — произведение в диапазоне;
-        //   деление   — делимое в диапазоне; без дробей — нацело.
-        // Режим «Дроби»: точность 0,1; сложение/вычитание — хотя бы один операнд дробный;
-        // умножение — дробь × целое; деление — целый делитель, дробный ответ.
-        // Смешанные режимы: по 2 каждой выбранной операции в перемешанном наборе.
-        // Каждый полный набор сбалансирован; незаконченный набор может отличаться.
-        const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-        let mixBag = [];
-        function resetMixBag() { mixBag = []; compoundUsage = {}; }
-        function refillMixBag(keys = ['add', 'sub', 'mul', 'div']) {
-            mixBag = [...keys, ...keys];
-            for (let i = mixBag.length - 1; i > 0; i--) {
-                const j = rand(0, i);
-                const t = mixBag[i]; mixBag[i] = mixBag[j]; mixBag[j] = t;
-            }
-        }
+        const OP_KEYS = ['add', 'sub', 'mul', 'div'];
         function fmt(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u202F'); }
         function fmtDec(x10) {
             const i = Math.floor(x10 / 10), f = x10 % 10;
@@ -652,118 +1068,239 @@
             return { q: fmtDec(a10) + ' ' + sym + ' ' + fmtDec(b10), a10: a10, b10: b10, sym: sym, ans10: ans10, ansText: fmtDec(ans10) };
         }
 
-        function genProblem(opKey, lo, hi, frac) {
-            let op = opKey;
-            if (opKey === 'mix') {
-                if (!mixBag.length) refillMixBag();
-                op = mixBag.pop();
+        // Два числа. У каждой партии собственные очереди и история, у каждого
+        // вида действий свой план сложности. Все ответы хранятся в десятых.
+        const Ordinary = (() => {
+            // Количество переходов через разряд (0, 1, 2 или 3) в целой части.
+            // Границы интервалов из 20 заданий одной операции. При вычитании
+            // заимствования соответствуют переносам обратного сложения.
+            const thresholds = [
+                [11, 20, 20], // 11 / 9 / 0 / 0
+                [ 5, 16, 20], //  5 /11 / 4 / 0
+                [ 2,  9, 20], //  2 / 7 /11 / 0
+                [ 0,  5, 15], //  0 / 5 /10 / 5
+                [ 0,  1,  7]  //  0 / 1 / 6 /13
+            ];
+            const endings = [[], []];
+            for (let x = 1; x <= 9; x++) for (let y = 1; y <= 9; y++) {
+                if (x + y !== 10) endings[Number(x + y > 10)].push([x, y]);
             }
-            for (let t = 0; t < 400; t++) {
-                if (op === 'add') {
-                    if (frac) {
-                        const c10 = rand(Math.max(lo, 5) * 10, hi * 10);
-                        const aMin = Math.max(1, Math.round(c10 * 0.2));
-                        const aMax = Math.max(aMin, Math.round(c10 * 0.8));
-                        const a10 = rand(aMin, aMax), b10 = c10 - a10;
-                        if (b10 < 1) continue;
-                        if (a10 % 10 === 0 && b10 % 10 === 0) continue;
-                        return mk(a10, '+', b10, c10);
+            function carries(a, b, incoming) {
+                let count = 0;
+                while (a || b) {
+                    incoming = Number(a % 10 + b % 10 + incoming >= 10);
+                    count += incoming;
+                    a = Math.floor(a / 10);
+                    b = Math.floor(b / 10);
+                }
+                return count;
+            }
+
+            // Категории пар a ≤ b. Произведение, оно же делимое, в пределах
+            // диапазона. На верхних ступенях нет однозначных множителей.
+            function productTier(range, a, b) {
+                if (a % 10 === 0 || b % 10 === 0) return -1;
+                if (range === 0) return b < 10 ? 0 : 1;
+                if (a === b || a < 3 || a % 5 === 0 || b % 5 === 0) return -1;
+                if (range === 1) {
+                    if (a >= 11) return 2;
+                    if (b >= 100) return -1;
+                    return a < 6 ? 0 : 1;
+                }
+                if (a < 11) return -1;
+                if (range === 2) {
+                    if (a < 14) return 0;
+                    return a < 20 || a % 10 === 1 || b % 10 === 1 ? 1 : 2;
+                }
+                if (a < 16 || b > 299) return -1;
+                if (range === 3) return b >= 100 ? 2 : a < 24 ? 0 : 1;
+                if (a < 23 || b > 249) return -1;
+                return b < 100 ? 0 : a < 44 ? 1 : 2;
+            }
+
+            const catalogues = new Map();
+            function products(range, frac) {
+                const key = 2 * range + Number(frac);
+                if (!catalogues.has(key)) {
+                    const [lo, hi] = RANGES[range];
+                    const pools = [[], [], []];
+                    for (let a = 2; a * a <= hi; a++) {
+                        const first = Math.max(a, Math.ceil(lo / a));
+                        // Для дробной пары должно хватить места хотя бы для a × (b + 0,1).
+                        const last = Math.min(299, Math.floor((hi * 10 - (frac ? a : 0)) / (10 * a)));
+                        for (let b = first; b <= last; b++) {
+                            const tier = productTier(range, a, b);
+                            if (tier >= 0) pools[tier].push([a, b]);
+                        }
                     }
-                    const c = rand(Math.max(lo, 5), hi);
-                    const aMin = Math.max(1, Math.round(c * 0.2));
-                    const aMax = Math.max(aMin, Math.round(c * 0.8));
-                    const a = rand(aMin, aMax), b = c - a;
-                    if (b < 1) continue;
-                    return mk(a * 10, '+', b * 10, c * 10);
+                    catalogues.set(key, pools);
                 }
-                if (op === 'sub') {
-                    if (frac) {
-                        const a10 = rand(Math.max(lo, 5) * 10, hi * 10);
-                        const bMin = Math.max(1, Math.round(a10 * 0.2));
-                        const bMax = Math.max(bMin, Math.min(a10 - 1, Math.round(a10 * 0.8)));
-                        const b10 = rand(bMin, bMax);
-                        if (a10 - b10 < 1) continue;
-                        if (a10 % 10 === 0 && b10 % 10 === 0) continue;
-                        return mk(a10, '−', b10, a10 - b10);
+                // Пара изымается одновременно для × и деления, даже если меняется
+                // порядок чисел или десятичная цифра. Общий каталог не изменяется.
+                return catalogues.get(key).map(pool => pool.slice());
+            }
+
+            function create(keys, range, frac, total, random = Math.random) {
+                if (!Array.isArray(keys) || !keys.length || keys.some(k => !OP_KEYS.includes(k)) ||
+                    new Set(keys).size !== keys.length || !Number.isInteger(range) || !RANGES[range] ||
+                    typeof frac !== 'boolean' || !Number.isInteger(total) || total < 1 || total > 100) {
+                    throw new RangeError('Некорректные настройки партии');
+                }
+                keys = keys.slice();
+                const [lo, hi] = RANGES[range];
+                const index = n => Math.floor(random() * n);
+                const pick = arr => arr[index(arr.length)];
+                function shuffle(arr) {
+                    for (let i = arr.length - 1; i > 0; i--) {
+                        const j = index(i + 1);
+                        [arr[i], arr[j]] = [arr[j], arr[i]];
                     }
-                    const a = rand(Math.max(lo, 5), hi);
-                    const bMin = Math.max(1, Math.round(a * 0.2));
-                    const bMax = Math.max(bMin, Math.min(a - 1, Math.round(a * 0.8)));
-                    const b = rand(bMin, bMax);
-                    if (a - b < 1) continue;
-                    return mk(a * 10, '−', b * 10, (a - b) * 10);
+                    return arr;
                 }
-                if (op === 'mul') {
-                    if (frac) {
-                        const f10 = rand(11, Math.max(15, Math.floor(Math.sqrt(hi)) * 10));
-                        if (f10 % 10 === 0) continue;
-                        const nMin = Math.max(2, Math.ceil(lo * 10 / f10));
-                        const nMax = Math.floor(hi * 10 / f10);
-                        if (nMax < nMin) continue;
-                        const n = rand(nMin, nMax);
-                        const p10 = f10 * n;
-                        return Math.random() < 0.5 ? mk(f10, '×', n * 10, p10) : mk(n * 10, '×', f10, p10);
+
+                // После k полных циклов у каждого знака k заданий. Неполный цикл
+                // добавляет любому из них максимум одно, даже при остановке по таймеру.
+                const order = [];
+                let previousOp;
+                function drawOperation() {
+                    if (!order.length) {
+                        shuffle(keys.slice()).forEach(k => order.push(k));
+                        // При 3–4 знаках исключаем повтор на границе циклов.
+                        // Пары перемешиваем независимо, чтобы избежать вечного чередования.
+                        const last = order.length - 1;
+                        if (last >= 2 && order[last] === previousOp) {
+                            const j = index(last);
+                            [order[last], order[j]] = [order[j], order[last]];
+                        }
                     }
-                    const f = rand(2, Math.max(3, Math.floor(Math.sqrt(hi))));
-                    const bMin = Math.max(2, Math.ceil(lo / f));
-                    const bMax = Math.floor(hi / f);
-                    if (bMax < bMin) continue;
-                    const b = rand(bMin, bMax);
-                    return Math.random() < 0.5 ? mk(f * 10, '×', b * 10, f * b * 10) : mk(b * 10, '×', f * 10, f * b * 10);
+                    previousOp = order.pop();
+                    return previousOp;
                 }
-                // div
-                if (frac) {
-                    const d = rand(2, Math.max(3, Math.floor(Math.sqrt(hi))));
-                    const qMin = Math.max(11, Math.ceil(lo * 10 / d));
-                    const qMax = Math.floor(hi * 10 / d);
-                    if (qMax < qMin) continue;
-                    const q10 = rand(qMin, qMax);
-                    if (q10 % 10 === 0) continue;
-                    return mk(d * q10, ':', d * 10, q10);
+
+                // В каждой пятёрке — по одному месту из каждой пятой части шкалы.
+                // За 20 заданий конкретного знака пройдены все 20 мест без повторов.
+                const ranks = new Map();
+                function rank(op) {
+                    if (!ranks.get(op)?.length) {
+                        const groups = Array.from({ length: 4 }, () => []);
+                        for (let n = 0; n < 20; n += 4) {
+                            const values = shuffle([n, n + 1, n + 2, n + 3]);
+                            groups.forEach((g, i) => g.push(values[i]));
+                        }
+                        ranks.set(op, groups.flatMap(shuffle));
+                    }
+                    return ranks.get(op).pop();
                 }
-                const d = rand(2, Math.max(3, Math.floor(Math.sqrt(hi))));
-                const qMin = Math.max(2, Math.ceil(lo / d));
-                const qMax = Math.floor(hi / d);
-                if (qMax < qMin) continue;
-                const q = rand(qMin, qMax);
-                return mk(d * q * 10, ':', d * 10, q * 10);
+
+                const usedSums = new Set();
+                const fractionalCarry = new Map();
+                let previousAnswer = 0;
+                function addition(op, position) {
+                    const [low, mid, high] = thresholds[range];
+                    const target = position < low ? 0 : position < mid ? 1 : position < high ? 2 : 3;
+                    let incoming = 0;
+                    if (frac) {
+                        // На каждую пару заданий этого знака один перенос из десятых.
+                        if (fractionalCarry.has(op)) {
+                            incoming = fractionalCarry.get(op);
+                            fractionalCarry.delete(op);
+                        } else {
+                            incoming = index(2);
+                            fractionalCarry.set(op, 1 - incoming);
+                        }
+                    }
+                    const [dx, dy] = frac ? pick(endings[incoming]) : [0, 0];
+                    const from = Math.max(5, lo), to = hi - Number(frac);
+                    const flip = random() < 0.5;
+                    function trySplit(sum, left, avoidLast) {
+                        const right = sum - incoming - left;
+                        if (left < 2 || right < left || (!frac && (left % 10 === 0 || right % 10 === 0))) return;
+                        if (carries(left, right, incoming) !== target) return;
+                        let x = left * 10 + dx, y = right * 10 + dy;
+                        const z = x + y;
+                        if (x === y || 5 * Math.min(x, y) < z) return;
+                        // Одна и та же пара даёт x+y, y+x, z−x и z−y.
+                        const id = Math.min(x, y) * 100001 + Math.max(x, y);
+                        if (usedSums.has(id)) return;
+                        if (flip) [x, y] = [y, x];
+                        if (avoidLast && (op === 'add' ? z : x) === previousAnswer) return;
+                        usedSums.add(id);
+                        return op === 'add' ? mk(x, '+', y, z) : mk(z, '−', y, x);
+                    }
+                    // Вначале равномерно выбираем сумму, затем слагаемое в пределах
+                    // 20–80%. Резервный поиск сохраняет именно заданное число переносов.
+                    for (let i = 0; i < 48; i++) {
+                        const sum = from + index(to - from + 1);
+                        const min = Math.max(2, Math.floor(sum / 5));
+                        const max = Math.floor((sum - incoming) / 2);
+                        const problem = trySplit(sum, min + index(max - min + 1), true);
+                        if (problem) return problem;
+                    }
+                    for (let sum = from; sum <= to; sum++) {
+                        for (let left = Math.max(2, Math.floor(sum / 5)); 2 * left <= sum - incoming; left++) {
+                            const problem = trySplit(sum, left, false);
+                            if (problem) return problem;
+                        }
+                    }
+                    throw new RangeError('Исчерпаны пары для сложения и вычитания');
+                }
+
+                const factorOps = keys.filter(k => k === 'mul' || k === 'div').length;
+                const pools = factorOps ? products(range, frac) : null;
+                // В младшем диапазоне есть всего 36 разных пар из таблицы 2…9.
+                // Растягиваем их на длинную партию, сохраняя задания с двумя цифрами.
+                const factorCount = Math.max(1, Math.ceil(total / keys.length) * factorOps);
+                const tableSlots = Math.min(12, Math.floor(36 * 20 / factorCount));
+                let previousPair;
+                function multiplication(op, position) {
+                    const tier = range === 0 ? Number(position >= tableSlots)
+                        : position < 3 ? 0 : position < 14 ? 1 : 2;
+                    let pool = pools[tier];
+                    if (!pool.length) pool = pools.find(p => p.length);
+                    if (!pool) throw new RangeError('Исчерпаны пары для умножения и деления');
+                    let i = index(pool.length);
+                    // По возможности не ставим рядом два задания с тем же множителем.
+                    for (let attempt = 0; previousPair && attempt < 6; attempt++) {
+                        const [a, b] = pool[i];
+                        if (!previousPair.includes(a) && !previousPair.includes(b) &&
+                            (frac || (op === 'mul' ? a * b * 10 !== previousAnswer :
+                             a * 10 !== previousAnswer && b * 10 !== previousAnswer))) break;
+                        i = index(pool.length);
+                    }
+                    previousPair = pool[i];
+                    pool[i] = pool[pool.length - 1];
+                    pool.pop();
+                    let [d, q] = previousPair;
+                    // В делении используем оба направления одной пары. Делитель
+                    // всегда целый, максимум двузначный, частное всегда точное.
+                    if (q < 100 && (!frac || q * (d * 10 + 1) <= hi * 10) &&
+                        random() < (d < 10 && q >= 10 ? 0.25 : 0.5)) [d, q] = [q, d];
+                    let q10 = q * 10;
+                    if (frac) {
+                        const options = [];
+                        for (let digit = 1; digit <= 9 && (q10 + digit) * d <= hi * 10; digit++) {
+                            if (op === 'div' || digit * d % 10 !== 0) options.push(digit);
+                        }
+                        q10 += pick(options);
+                    }
+                    const p10 = d * q10;
+                    if (op === 'div') return mk(p10, ':', d * 10, q10);
+                    return random() < 0.5 ? mk(q10, '×', d * 10, p10) : mk(d * 10, '×', q10, p10);
+                }
+
+                let remaining = total;
+                return function next() {
+                    if (remaining === 0) throw new RangeError('Партия завершена');
+                    const op = drawOperation(), position = rank(op);
+                    const p = op === 'add' || op === 'sub' ? addition(op, position) : multiplication(op, position);
+                    previousAnswer = p.ans10;
+                    remaining--;
+                    return p;
+                };
             }
-            const anchor = hi * 10;
-            if (op === 'add') {
-                const left = Math.floor(anchor / 2) - (frac ? 1 : 0);
-                return mk(left, '+', anchor - left, anchor);
-            }
-            if (op === 'sub') {
-                const right = Math.floor(anchor / 2) - (frac ? 1 : 0);
-                return mk(anchor, '−', right, anchor - right);
-            }
-            if (op === 'mul') {
-                const factor10 = frac ? 15 : 20;
-                const other = Math.floor(anchor / factor10);
-                return mk(factor10, '×', other * 10, factor10 * other);
-            }
-            const quotient10 = Math.floor(anchor / 2) - (frac ? 1 : 0);
-            return mk(quotient10 * 2, ':', 20, quotient10);
-        }
-        // Составные: крупнейшее число среди операндов, промежуточных результатов
-        // и ответа лежит в выбранном диапазоне; все они положительны и не выше hi.
-        // Выбранные операции распределяются равномерно по позициям.
-        // Каждый блок внутри задания содержит разные операции до исчерпания набора.
-        const OP_KEYS = ['add', 'sub', 'mul', 'div'];
-        let compoundUsage = {};
-        function compoundOperations(keys, count) {
-            const result = [], used = new Set();
-            for (let i = 0; i < count; i++) {
-                if (used.size === keys.length) used.clear();
-                const available = keys.filter(k => !used.has(k));
-                const least = Math.min(...available.map(k => compoundUsage[k] || 0));
-                const candidates = available.filter(k => (compoundUsage[k] || 0) === least);
-                const op = candidates[rand(0, candidates.length - 1)];
-                compoundUsage[op] = (compoundUsage[op] || 0) + 1;
-                used.add(op); result.push(op);
-            }
-            return result;
-        }
+            return { create };
+        })();
+
         function selectedKeys() { return OP_KEYS.filter(k => selectedOps.has(k)); }
         function operationKey() { const keys = selectedKeys(); return keys.length === 4 ? 'mix' : keys.join('+'); }
         function operationName(key) {
@@ -773,129 +1310,6 @@
         function modeName(key, fr, terms = 2, rangeName = null) {
             return operationName(key) + (rangeName !== null ? ' · ' + rangeName : '') + (terms > 2 ? ' · ' + terms + (terms < 5 ? ' числа' : ' чисел') : '') + (fr ? ' · дроби' : '');
         }
-        function drawOperation(keys) {
-            if (!mixBag.length) refillMixBag(keys);
-            return mixBag.pop();
-        }
-        // Все значения — целые десятые доли. Обратное построение цепочки
-        // гарантирует точное деление и обычный приоритет ×/: над +/−.
-        function makeChain(value10, operations, hi, frac) {
-            let current = value10, peak10 = value10, nontrivial = 0;
-            const numbers = [], unit = frac ? 1 : 10, factorLimit = Math.max(3, Math.floor(Math.sqrt(hi)));
-            for (let i = operations.length - 1; i >= 0; i--) {
-                const op = operations[i], choices = [];
-                const limit = op === 'mul'
-                    ? Math.min(factorLimit, Math.floor(current / unit))
-                    : Math.min(factorLimit, Math.floor(hi * 10 / current));
-                for (let d = 2; d <= limit; d++) {
-                    if (op === 'div' || (current % d === 0 && (current / d) % unit === 0)) choices.push(d);
-                }
-                const factor = choices.length ? choices[rand(0, choices.length - 1)] : 1;
-                current = op === 'mul' ? current / factor : current * factor;
-                numbers.unshift(factor * 10);
-                peak10 = Math.max(peak10, current, factor * 10);
-                if (factor > 1) nontrivial++;
-            }
-            numbers.unshift(current);
-            return { numbers, peak10, nontrivial };
-        }
-        function partition(total, count) {
-            // Сопоставимые по величине части; сумма сохраняется точно.
-            const weights = Array.from({ length: count }, () => rand(6, 14));
-            const weightSum = weights.reduce((a, b) => a + b, 0);
-            const parts = weights.map(w => 1 + Math.floor((total - count) * w / weightSum));
-            let remainder = total - parts.reduce((a, b) => a + b, 0);
-            const order = Array.from({ length: count }, (_, i) => i);
-            for (let i = count - 1; i > 0; i--) { const j = rand(0, i); [order[i], order[j]] = [order[j], order[i]]; }
-            for (let i = 0; remainder > 0; i++, remainder--) parts[order[i % count]]++;
-            return parts;
-        }
-        function genCompound(keys, lo, hi, frac, count) {
-            const operations = compoundOperations(keys, count - 1);
-            const groups = [{ sign: 1, operations: [] }];
-            operations.forEach(op => {
-                if (op === 'add' || op === 'sub') groups.push({ sign: op === 'add' ? 1 : -1, operations: [] });
-                else groups[groups.length - 1].operations.push(op);
-            });
-            const unit = frac ? 1 : 10, low = lo * 10 / unit, high = hi * 10 / unit;
-            const chainSlots = operations.filter(k => k === 'mul' || k === 'div').length;
-            let best = null;
-            for (let attempt = 0; attempt < 48; attempt++) {
-                let targets;
-                const onlyAdd = operations.every(k => k === 'add');
-                const onlySub = operations.every(k => k === 'sub');
-                const onlyMul = operations.every(k => k === 'mul');
-                const onlyDiv = operations.every(k => k === 'div');
-                if (onlyAdd) {
-                    targets = partition(rand(Math.max(low, count), high), count).map(v => v * unit);
-                } else if (onlySub) {
-                    const total = rand(Math.max(low, count), high);
-                    const parts = partition(total, count);
-                    targets = [total * unit, ...parts.slice(1).map(v => v * unit)];
-                } else if (groups.length === 1) {
-                    let value;
-                    if (onlyMul) value = rand(low, high);
-                    else if (onlyDiv) value = rand(1, Math.max(1, Math.floor(high / Math.pow(2, Math.min(count - 1, 6)))));
-                    else value = rand(1, high);
-                    targets = [value * unit];
-                } else {
-                    let positives = groups.slice(1).filter(g => g.sign === 1).length;
-                    let negatives = groups.length - 1 - positives;
-                    // Если первая цепочка содержит деление, диапазон может задавать
-                    // её делимое, а не результат: не вынуждаем деление на единицу.
-                    const firstLow = groups[0].operations.includes('div') ? 1 : low;
-                    let balance = rand(Math.max(firstLow, negatives + 1), high - positives);
-                    targets = [balance * unit];
-                    for (let i = 1; i < groups.length; i++) {
-                        let amount;
-                        if (groups[i].sign === 1) {
-                            positives--;
-                            const room = high - positives - balance;
-                            amount = rand(1, Math.max(1, Math.floor(room * 0.8)));
-                            balance += amount;
-                        } else {
-                            negatives--;
-                            const room = balance - negatives - 1;
-                            amount = rand(1, Math.max(1, Math.floor(room * 0.8)));
-                            balance -= amount;
-                        }
-                        targets.push(amount * unit);
-                    }
-                }
-                const chains = groups.map((g, i) => makeChain(targets[i], g.operations, hi, frac));
-                let answer10 = 0, peak10 = 0, score = 0;
-                chains.forEach((chain, i) => {
-                    answer10 += groups[i].sign * targets[i];
-                    peak10 = Math.max(peak10, chain.peak10, answer10);
-                    score += chain.nontrivial;
-                });
-                if (peak10 < lo * 10 || peak10 > hi * 10 || answer10 <= 0) continue;
-                const numbers = chains.flatMap(c => c.numbers);
-                if (frac && answer10 % 10 === 0 && !numbers.some(v => v % 10 !== 0)) continue;
-                const candidate = { numbers, operations, ans10: answer10, peak10, score };
-                if (!best || score > best.score) best = candidate;
-                if (score === chainSlots) break;
-            }
-            if (!best) {
-                // Конструктивная страховка с теми же операциями, длиной и диапазоном.
-                // Единицы для ×/: не меняют результат; +/− остаются содержательными.
-                let balance = Math.max(lo * 10, (groups.length + 1) * 10) + (frac ? 5 : 0);
-                balance = Math.min(balance, hi * 10 - groups.length * 10);
-                const numbers = [balance], values = [balance];
-                let answer10 = balance;
-                operations.forEach(op => {
-                    const n = 10;
-                    numbers.push(n);
-                    if (op === 'add') answer10 += n;
-                    if (op === 'sub') answer10 -= n;
-                    values.push(answer10);
-                });
-                best = { numbers, operations, ans10: answer10, peak10: Math.max(...numbers, ...values), score: 0 };
-            }
-            const tokens = compoundTokens(best.numbers, operations);
-            return { q: tokens.join(' '), tokens, numbers: best.numbers, operations, ans10: best.ans10, ansText: fmtDec(best.ans10) };
-        }
-
         function compoundTokens(numbers, operations) {
             const tokens = [];
             for (let first = 0; first < numbers.length;) {
@@ -1008,6 +1422,160 @@
             if (lockedValue !== null && nativeInput.value !== lockedValue) nativeInput.value = lockedValue;
         });
 
+        // Уровень хранится отдельно от диапазона. Переключение режима не сбрасывает оба выбора.
+        const levelPanel = document.getElementById('difficulty');
+        const levelButton = document.getElementById('choose');
+        const levelList = document.getElementById('levels');
+        const levelVeil = document.getElementById('veil');
+        const sample = document.getElementById('example');
+        const termsPicker = document.querySelector('[data-key="terms"]');
+        let currentLevel = 2, firstCompound = true;
+        let sampleKey = '', sampleGenerator = null;
+        let roundGenerator = null, sessionSetting = 0;
+
+        function makeCompound(generate) {
+            const problem = generate();
+            problem.tokens = compoundTokens(problem.numbers, problem.operations);
+            problem.q = problem.tokens.join(' ');
+            problem.ansText = fmtDec(problem.ans10);
+            return problem;
+        }
+
+        function fitSample() {
+            if (!sample.clientWidth || !sample.firstChild) return;
+            const height = sample.parentElement.clientHeight;
+            sample.style.letterSpacing = '';
+            sample.classList.remove('dense');
+            for (let size = 17; size >= 11; size--) {
+                sample.style.fontSize = size + 'px';
+                if (sample.offsetHeight <= height && sample.scrollWidth <= sample.clientWidth + 1) return;
+                sample.style.letterSpacing = '0';
+            }
+            // На узком экране разрешаем перенос между числами внутри длинной группы.
+            sample.classList.add('dense');
+        }
+
+        function updateSample(refresh = false) {
+            if (!compoundMode || !setupScreen.clientHeight) return;
+            const count = getWheelValue('terms');
+            const key = [currentLevel, currentOp, fracMode, count].join('|');
+            if (sampleKey !== key) {
+                sampleKey = key;
+                sampleGenerator = Compound.create(selectedKeys(), currentLevel, fracMode, count);
+            } else if (!refresh) {
+                fitSample();
+                return;
+            }
+            // Генератор меню не расходует операции и не выдаёт ответы будущей партии.
+            const problem = makeCompound(sampleGenerator);
+            sample.replaceChildren();
+            problem.tokens.forEach((token, i) => {
+                if (i) sample.append(' ');
+                const part = document.createElement('span');
+                for (const piece of token.split(/([+×−:])/)) {
+                    if (/^[+×−:]$/.test(piece)) {
+                        const symbol = document.createElement('bdi');
+                        symbol.className = 'symbol';
+                        symbol.textContent = piece;
+                        part.append(symbol);
+                    } else part.append(piece);
+                }
+                sample.append(part);
+            });
+            fitSample();
+        }
+
+        // Фиксированные ориентиры удобны для сравнения уровней. Полный пример выше
+        // создаётся тем же алгоритмом, что и задания во время тренировки.
+        const levelHints = {
+            add: ['64 + 47', '248 + 376', '683 + 847', '2684 + 3186', '7463 + 8927'],
+            sub: ['64 − 47', '376 − 248', '847 − 683', '3186 − 2684', '8927 − 7463'],
+            mul: ['7 × 8', '36 × 7', '37 × 19', '67 × 48', '137 × 58'],
+            div: ['72 : 9', '252 : 7', '864 : 16', '2352 : 48', '8928 : 72']
+        };
+        function levelLabel(index) {
+            return '<span class="rank">' + (index + 1) + '</span><span>' + Compound.names[index] + '</span>';
+        }
+        function renderLevels() {
+            if (!compoundMode) return;
+            document.getElementById('chosen-name').innerHTML = levelLabel(currentLevel);
+            document.getElementById('strength').innerHTML = Compound.names.map((_, i) =>
+                '<i class="' + (i <= currentLevel ? 'on' : '') + '" style="height:' + (6 + i * 3) + 'px"></i>'
+            ).join('');
+            const key = ['mul', 'div', 'add', 'sub'].find(op => selectedOps.has(op));
+            levelList.innerHTML = Compound.names.map((_, i) =>
+                '<button type="button" class="level" tabindex="-1" role="option" aria-selected="' +
+                (currentLevel === i) + '" data-idx="' + i + '"><span class="level-name">' + levelLabel(i) +
+                '</span><small>' + levelHints[key][i] + '</small>' +
+                '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5 11-11"/></svg></button>'
+            ).join('');
+            updateSample();
+        }
+        function alignLevels() {
+            if (levelList.hidden) return;
+            const bounds = setupScreen.getBoundingClientRect();
+            const button = levelButton.getBoundingClientRect();
+            const needed = (levelList.offsetHeight + 8) * button.height / levelButton.offsetHeight;
+            levelList.classList.toggle('up', bounds.bottom - button.bottom < needed && button.top - bounds.top >= needed);
+        }
+        function showLevels(open, focus = false) {
+            levelPanel.classList.toggle('open', open);
+            levelButton.setAttribute('aria-expanded', open);
+            levelList.hidden = levelVeil.hidden = !open;
+            setupScreen.querySelectorAll('.operations-block,.params,#stats-corner-btn,.main-btn').forEach(el => {
+                el.inert = open;
+            });
+            if (open) alignLevels();
+            if (focus) (open ? levelList.children[currentLevel] : levelButton).focus({ preventScroll: true });
+        }
+        levelButton.addEventListener('click', e => showLevels(levelList.hidden, e.detail === 0));
+        levelList.addEventListener('click', e => {
+            const choice = e.target.closest('.level');
+            if (!choice) return;
+            currentLevel = +choice.dataset.idx;
+            showLevels(false, true);
+            renderLevels();
+        });
+        levelVeil.addEventListener('click', () => showLevels(false));
+        levelPanel.addEventListener('click', e => {
+            if (!levelList.hidden && !e.target.closest('.select-wrap')) showLevels(false);
+        });
+        levelPanel.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && !levelList.hidden) {
+                e.preventDefault();
+                showLevels(false, true);
+                return;
+            }
+            if (e.key === 'Tab' && !levelList.hidden) {
+                showLevels(false, true);
+                return;
+            }
+            if (!['ArrowDown','ArrowUp','Home','End'].includes(e.key) || !e.target.closest('.select-wrap')) return;
+            e.preventDefault();
+            if (levelList.hidden) return showLevels(true, true);
+            const n = levelList.children.length;
+            const index = Number(document.activeElement.dataset.idx ?? currentLevel);
+            const next = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (index + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
+            levelList.children[next].focus({ preventScroll: true });
+        });
+        levelPanel.querySelector('.refresh').addEventListener('click', () => updateSample(true));
+
+        // В старых сессиях rg — номер диапазона, в новых составных — L1…L5.
+        function settingName(setting, compact = false) {
+            if (/^L[1-5]$/.test(setting)) {
+                const num = Number(String(setting).slice(1));
+                return compact ? 'Ур. ' + num : num + ' · ' + Compound.names[num - 1];
+            }
+            return /^[0-4]$/.test(setting) ? RANGE_NAMES[setting] : '—';
+        }
+        function showSetting(id, setting) {
+            const el = document.getElementById(id);
+            const hasLevel = /^L[1-5]$/.test(setting);
+            el.classList.toggle('has-level', hasLevel);
+            el.previousElementSibling.textContent = hasLevel ? 'Сложность' : 'Диапазон';
+            el.textContent = settingName(setting);
+        }
+
         // --- ВЫБОР РЕЖИМА И ДИАПАЗОНА ---
         let fracMode = false;
         function setOp(op, btn) {
@@ -1015,6 +1583,7 @@
             else if (selectedOps.has(op)) { if (selectedOps.size > 1) selectedOps.delete(op); }
             else selectedOps.add(op);
             currentOp = operationKey();
+            renderLevels();
             document.querySelectorAll('.op-btn').forEach(b => {
                 const active = b.dataset.op === 'mix' ? selectedOps.size === 4 : selectedOps.has(b.dataset.op);
                 b.classList.toggle('active', active); b.setAttribute('aria-pressed', active);
@@ -1029,16 +1598,26 @@
             fracMode = !fracMode;
             btn.classList.toggle('active', fracMode);
             btn.setAttribute('aria-pressed', fracMode);
+            updateSample();
         }
 
         function toggleCompound(btn) {
             compoundMode = !compoundMode;
+            setupScreen.classList.toggle('compound-mode', compoundMode);
+            if (compoundMode && firstCompound) {
+                setWheelValue('terms', 5);
+                firstCompound = false;
+            }
             btn.classList.toggle('active', compoundMode);
             btn.setAttribute('aria-pressed', compoundMode);
             document.getElementById('compound-param').classList.toggle('disabled', !compoundMode);
-            const picker = document.querySelector('[data-key="terms"]');
-            picker.setAttribute('aria-disabled', !compoundMode);
-            picker.tabIndex = compoundMode ? 0 : -1;
+            termsPicker.setAttribute('aria-disabled', !compoundMode);
+            termsPicker.tabIndex = compoundMode ? 0 : -1;
+            document.getElementById('ranges').hidden = compoundMode;
+            levelPanel.hidden = !compoundMode;
+            if (compoundMode) renderLevels();
+            else showLevels(false);
+            queueMenuFit();
         }
 
         // --- ИГРА ---
@@ -1059,11 +1638,18 @@
         function startGame() {
             cancelSchedule(); cancelErrorFeedback();
             clearInterval(cardTimerInterval);
-            resetMixBag();
             totalProblems = getWheelValue('cnt');
             gameSeconds = getWheelValue('tmin') * 60;
             problemSec = getWheelValue('psec');
             sessionTerms = compoundMode ? getWheelValue('terms') : 2;
+            sessionSetting = compoundMode ? 'L' + (currentLevel + 1) : currentRange;
+            const keys = selectedKeys();
+            if (compoundMode) {
+                const generate = Compound.create(keys, currentLevel, fracMode, sessionTerms);
+                roundGenerator = () => makeCompound(generate);
+            } else {
+                roundGenerator = Ordinary.create(keys, currentRange, fracMode, totalProblems);
+            }
 
             problemIndex = 0;
             correctCount = 0;
@@ -1074,7 +1660,8 @@
 
             totalSeconds = 0;
             updateMainTimer();
-            displayModeEl.innerText = modeName(currentOp, fracMode, sessionTerms, RANGE_NAMES[currentRange]);
+            displayModeEl.classList.toggle('has-level', compoundMode);
+            displayModeEl.innerText = modeName(currentOp, fracMode, sessionTerms, settingName(sessionSetting, true));
 
             setupScreen.classList.add('hidden');
             gameScreen.classList.remove('hidden');
@@ -1148,10 +1735,7 @@
                 return;
             }
 
-            const [lo, hi] = RANGES[currentRange];
-            const keys = selectedKeys();
-            curProblem = sessionTerms > 2 ? genCompound(keys, lo, hi, fracMode, sessionTerms)
-                : genProblem(keys.length === 1 ? keys[0] : drawOperation(keys), lo, hi, fracMode);
+            curProblem = roundGenerator();
             attempts = attemptsMax;
 
             nativeInput.value = '';
@@ -1184,13 +1768,18 @@
         }
 
         function fitProblem() {
-            if (!wordDisplay || !wordCard) return;
-            let size = sessionTerms > 4 ? 34 : 48;
+            if (!wordDisplay || !wordCard || !wordCard.clientWidth) return;
+            const compound = sessionTerms > 2;
             const area = document.querySelector('.game-area');
-            wordDisplay.style.fontSize = size + 'px';
+            let size = sessionTerms > 4 ? 34 : 48;
+            const tight = compound && area.clientHeight < 250;
+            wordCard.classList.toggle('tight', tight);
+            const maxH = area.clientHeight - (tight ? 8 : 22);
             const maxW = wordCard.clientWidth - 4;
-            const maxH = Math.max(90, area.clientHeight - 26);
-            while (size > 22 && ((sessionTerms > 2 ? wordDisplay.scrollWidth > wordDisplay.clientWidth + 1 : wordDisplay.scrollWidth > maxW) || (sessionTerms > 2 && wordCard.offsetHeight > maxH))) {
+            wordDisplay.style.fontSize = size + 'px';
+            while (size > (compound ? 14 : 22) &&
+                (compound ? wordDisplay.scrollWidth > wordDisplay.clientWidth + 1 || wordCard.offsetHeight > maxH
+                          : wordDisplay.scrollWidth > maxW)) {
                 size -= 2;
                 wordDisplay.style.fontSize = size + 'px';
             }
@@ -1306,7 +1895,7 @@
 
             document.getElementById('res-mode').innerText = modeName(currentOp, fracMode, sessionTerms);
             document.getElementById('res-mode').classList.toggle('extended-mode', sessionTerms > 2 || currentOp.includes('+'));
-            document.getElementById('res-range').innerText = RANGE_NAMES[currentRange];
+            showSetting('res-range', sessionSetting);
             document.getElementById('final-score').innerText = correctCount + " / " + answered;
             document.getElementById('final-accuracy').innerText = acc + "%";
             document.getElementById('res-wrong').innerText = ss.wrong;
@@ -1315,7 +1904,7 @@
             document.getElementById('final-time').innerText = fmtDur(totalSeconds);
 
             recordSession({
-                d: Date.now(), op: currentOp, rg: currentRange, fr: fracMode ? 1 : 0, terms: sessionTerms, rounds: answered,
+                d: Date.now(), op: currentOp, rg: sessionSetting, fr: fracMode ? 1 : 0, terms: sessionTerms, rounds: answered,
                 first: ss.first, fail: ss.fail, wrong: ss.wrong,
                 avgMs: avgMs, dur: totalSeconds
             });
@@ -1329,7 +1918,7 @@
         const detailScreen = document.getElementById('detail-screen');
 
         function sessTitle(op, rg, fr, terms = 2) {
-            return modeName(op, fr, terms, RANGE_NAMES[rg] || rg);
+            return modeName(op, fr, terms, settingName(rg, true));
         }
         function loadStats() {
             try {
@@ -1379,7 +1968,7 @@
             document.getElementById('detail-title').innerText = fmtDate(x.d);
             document.getElementById('det-mode').innerText = modeName(x.op, x.fr, x.terms || 2);
             document.getElementById('det-mode').classList.toggle('extended-mode', x.terms > 2 || x.op.includes('+'));
-            document.getElementById('det-range').innerText = RANGE_NAMES[x.rg] || x.rg;
+            showSetting('det-range', x.rg);
             document.getElementById('det-score').innerText = (x.rounds - x.fail) + ' / ' + x.rounds;
             document.getElementById('det-acc').innerText = (x.rounds ? Math.round(x.first / x.rounds * 100) : 0) + '%';
             document.getElementById('det-wrong').innerText = x.wrong;
@@ -1444,7 +2033,7 @@
             }).join('');
             html += aggEntries.map(([key, a]) => {
                 const parts = key.split('|');
-                const ym = parts[0], op = parts[1], rg = +parts[2], fr = +parts[3] || 0;
+                const ym = parts[0], op = parts[1], rg = parts[2], fr = +parts[3] || 0;
                 const yy = ym.split('-')[0], mm = ym.split('-')[1];
                 const acc2 = a.r ? Math.round(a.first / a.r * 100) : 0;
                 return '<div class="hrow agg" data-agg="' + key + '">' +
@@ -1535,6 +2124,12 @@
             w.render();
         }
         document.querySelectorAll('.picker').forEach(buildWheelPicker);
+        const termsObserver = new MutationObserver(() => {
+            if (compoundMode && setupScreen.clientHeight && sampleKey.split('|').at(-1) !== termsPicker.getAttribute('aria-valuenow')) {
+                updateSample();
+            }
+        });
+        termsObserver.observe(termsPicker, { attributes: true, attributeFilter: ['aria-valuenow'] });
         const layoutObserver = new ResizeObserver(() => {
             Object.values(wheels).forEach(w => w.render());
             if (!gameScreen.classList.contains('hidden')) fitProblem();
@@ -1558,9 +2153,10 @@
         // Офлайн-кэш: мгновенный запуск со второго открытия
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
+                navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
             });
         }
     </script>
+    <!-- matematum-ready-8 -->
 </body>
 </html>

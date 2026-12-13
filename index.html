@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
     <title>Matematum</title>
-    <meta name="matematum-release" content="10">
+    <meta name="matematum-release" content="11">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -244,6 +244,8 @@
             box-shadow: inset 0 3px 9px rgba(0,0,0,.75), inset 0 -1px 0 rgba(255,255,255,.04);
             transition: border-color .15s, box-shadow .15s;
         }
+        #native-input.input-error:placeholder-shown { caret-color: transparent; }
+        #native-input.input-error::placeholder { color: #fff; opacity: 1; }
         #native-input:focus {
             border-color: var(--accent-bright);
             box-shadow: inset 0 3px 9px rgba(0,0,0,.7), 0 0 0 1px rgba(61,139,255,.4), 0 6px 18px -6px rgba(61,139,255,.5);
@@ -1365,7 +1367,6 @@ const Compound = (() => {
         let pendingStart = 0;
         let totalSeconds = 0;
         let clockTimer = null;
-        let lastWrongValue = null;
         let errorTimer = null, errorPending = null, errorRemaining = 0, errorStarted = 0;
 
         // Монотонные часы. Игра и карточка используют одну шкалу без пауз.
@@ -1398,11 +1399,14 @@ const Compound = (() => {
         // на паузе; она не может стирать уже принятый ответ или следующую задачу.
         function cancelErrorFeedback() {
             clearTimeout(errorTimer); errorTimer = null; errorPending = null;
-            lastWrongValue = null;
+            nativeInput.placeholder = '';
         }
-        function scheduleErrorFeedback(fn, delay) {
+        function scheduleErrorFeedback(fn, delay, rejected = nativeInput.value) {
             cancelErrorFeedback();
-            lastWrongValue = nativeInput.value;
+            // Поле уже пустое. iOS не показывает маркеры выделения, а новая
+            // цифра сразу начинает следующую попытку.
+            nativeInput.value = '';
+            nativeInput.placeholder = rejected;
             errorPending = fn; errorRemaining = delay; errorStarted = nowMs();
             errorTimer = setTimeout(() => { cancelErrorFeedback(); fn(); }, delay);
         }
@@ -1411,7 +1415,7 @@ const Compound = (() => {
             clearTimeout(errorTimer); errorTimer = null;
         }
         function resumeErrorFeedback() {
-            if (errorPending) scheduleErrorFeedback(errorPending, errorRemaining);
+            if (errorPending) scheduleErrorFeedback(errorPending, errorRemaining, nativeInput.placeholder);
         }
 
         // DOM
@@ -1430,7 +1434,7 @@ const Compound = (() => {
         // Пока показывается ответ (белым/зелёным), ввод не может его изменить
         nativeInput.addEventListener('input', () => {
             if (lockedValue !== null && nativeInput.value !== lockedValue) nativeInput.value = lockedValue;
-            if (errorPending && nativeInput.value !== lastWrongValue) {
+            if (errorPending) {
                 cancelErrorFeedback();
                 nativeInput.classList.remove('input-error');
             }
@@ -1882,7 +1886,7 @@ const Compound = (() => {
             e.preventDefault();
             if (!isGameRunning || isPaused || isProcessing) return;
             const elapsed = activeMs();
-            if (!syncClock(elapsed) || isProcessing || nativeInput.value === lastWrongValue) return;
+            if (!syncClock(elapsed) || isProcessing) return;
 
             const raw = nativeInput.value.trim().replace(/\s/g, '').replace(',', '.');
             if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) return;
@@ -1910,11 +1914,9 @@ const Compound = (() => {
                 nativeInput.classList.add('input-error');
 
                 const problem = curProblem;
-                if (attempts > 0) nativeInput.select();
                 if (attempts > 0) scheduleErrorFeedback(() => {
                     if (!isGameRunning || isProcessing || curProblem !== problem) return;
                     nativeInput.classList.remove('input-error');
-                    nativeInput.value = '';
                 }, 500);
                 else cancelErrorFeedback();
 
@@ -2326,6 +2328,6 @@ const Compound = (() => {
             });
         }
     </script>
-    <!-- matematum-ready-10 -->
+    <!-- matematum-ready-11 -->
 </body>
 </html>

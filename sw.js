@@ -1,6 +1,6 @@
 // Matematum. Генератор и интерфейс поставляются в одном HTML.
 // При смене версии меняем и метку в index.html, и RELEASE здесь.
-const RELEASE = 10;
+const RELEASE = 11;
 const CACHE = 'matematum-v' + RELEASE + '-levels';
 const root = new URL('./', self.location.href).href;
 const page = new URL('index.html', root).href;

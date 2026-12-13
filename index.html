@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
     <title>Matematum</title>
-    <meta name="matematum-release" content="8">
+    <meta name="matematum-release" content="10">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -487,6 +487,8 @@
         #word-card.compound-card.tight #progress {top:7px;font-size:.8rem}
         #word-card.compound-card.tight #card-timer {bottom:7px;font-size:.8rem}
         .mode-caption.has-level {white-space:normal;text-align:center;letter-spacing:.85px}
+        @media (max-width:350px) { .mode-caption:not(.has-level) {white-space:normal;text-align:center;letter-spacing:.6px} }
+        #setup-screen {overflow:clip;overscroll-behavior:none}
         #res-range.has-level,#det-range.has-level {text-align:right;margin-left:10px}
         @media(max-width:370px) {#res-range.has-level,#det-range.has-level {font-size:1rem}}
     </style>
@@ -619,6 +621,7 @@
             <div class="settings-block result-block">
                 <div class="result-emoji">✓</div>
                 <h1 class="result-title">Готово!</h1>
+                <p id="result-note" role="status" hidden></p>
                 <div class="result-stats">
                     <div class="rstat"><span>Режим</span><b id="res-mode"></b></div>
                     <div class="rstat"><span>Диапазон</span><b id="res-range"></b></div>
@@ -1027,7 +1030,7 @@ const Compound = (() => {
                 if (compoundMode) menu.style.zoom = ratio;
                 else menu.style.transform = `scale(${ratio})`;
             }
-            values.forEach(([key, value]) => setWheelValue(key, value));
+            values.forEach(([key, value]) => setWheelValue(key, value, false));
             updateSample();
             alignLevels();
         }
@@ -1345,13 +1348,12 @@ const Compound = (() => {
 
         let problemIndex = 0;
         let attempts = 3;
-        let roundFailed = false;
         let correctCount = 0;
         let curProblem = null;
         let lockedValue = null; // значение поля, защищённое от дописывания во время показа ответа
         let sessionStats = null;
+        let gameStartedAt = 0;
         let roundStartMs = 0;
-        let roundPausedMs = 0;
         let pauseStartedAt = 0;
         let isGameRunning = false;
         let isPaused = false;
@@ -1361,21 +1363,27 @@ const Compound = (() => {
         let pendingFn = null;
         let pendingRemaining = 0;
         let pendingStart = 0;
-        let cardTimerInterval = null;
         let totalSeconds = 0;
-        let mainTimerInterval = null;
+        let clockTimer = null;
+        let lastWrongValue = null;
         let errorTimer = null, errorPending = null, errorRemaining = 0, errorStarted = 0;
+
+        // Монотонные часы. Игра и карточка используют одну шкалу без пауз.
+        const nowMs = () => Math.floor(performance.now());
+        function activeMs() {
+            return (isPaused ? pauseStartedAt : nowMs()) - gameStartedAt;
+        }
 
         // Планировщик игровых переходов: пауза замораживает и возобновляет отложенные действия
         function schedule(fn, delay) {
             clearTimeout(gameTimer);
             pendingFn = fn;
             pendingRemaining = delay;
-            pendingStart = Date.now();
+            pendingStart = nowMs();
             gameTimer = setTimeout(() => { pendingFn = null; fn(); }, delay);
         }
         function pauseSchedule() {
-            if (pendingFn) pendingRemaining = Math.max(0, pendingRemaining - (Date.now() - pendingStart));
+            if (pendingFn) pendingRemaining = Math.max(0, pendingRemaining - (nowMs() - pendingStart));
             clearTimeout(gameTimer);
         }
         function resumeSchedule() {
@@ -1390,14 +1398,16 @@ const Compound = (() => {
         // на паузе; она не может стирать уже принятый ответ или следующую задачу.
         function cancelErrorFeedback() {
             clearTimeout(errorTimer); errorTimer = null; errorPending = null;
+            lastWrongValue = null;
         }
         function scheduleErrorFeedback(fn, delay) {
             cancelErrorFeedback();
-            errorPending = fn; errorRemaining = delay; errorStarted = Date.now();
-            errorTimer = setTimeout(() => { errorTimer = null; errorPending = null; fn(); }, delay);
+            lastWrongValue = nativeInput.value;
+            errorPending = fn; errorRemaining = delay; errorStarted = nowMs();
+            errorTimer = setTimeout(() => { cancelErrorFeedback(); fn(); }, delay);
         }
         function pauseErrorFeedback() {
-            if (errorPending) errorRemaining = Math.max(0, errorRemaining - (Date.now() - errorStarted));
+            if (errorPending) errorRemaining = Math.max(0, errorRemaining - (nowMs() - errorStarted));
             clearTimeout(errorTimer); errorTimer = null;
         }
         function resumeErrorFeedback() {
@@ -1420,6 +1430,10 @@ const Compound = (() => {
         // Пока показывается ответ (белым/зелёным), ввод не может его изменить
         nativeInput.addEventListener('input', () => {
             if (lockedValue !== null && nativeInput.value !== lockedValue) nativeInput.value = lockedValue;
+            if (errorPending && nativeInput.value !== lastWrongValue) {
+                cancelErrorFeedback();
+                nativeInput.classList.remove('input-error');
+            }
         });
 
         // Уровень хранится отдельно от диапазона. Переключение режима не сбрасывает оба выбора.
@@ -1429,7 +1443,7 @@ const Compound = (() => {
         const levelVeil = document.getElementById('veil');
         const sample = document.getElementById('example');
         const termsPicker = document.querySelector('[data-key="terms"]');
-        let currentLevel = 2, firstCompound = true;
+        let currentLevel = 2;
         let sampleKey = '', sampleGenerator = null;
         let roundGenerator = null, sessionSetting = 0;
 
@@ -1535,6 +1549,7 @@ const Compound = (() => {
             currentLevel = +choice.dataset.idx;
             showLevels(false, true);
             renderLevels();
+            rememberCompound();
         });
         levelVeil.addEventListener('click', () => showLevels(false));
         levelPanel.addEventListener('click', e => {
@@ -1578,16 +1593,73 @@ const Compound = (() => {
 
         // --- ВЫБОР РЕЖИМА И ДИАПАЗОНА ---
         let fracMode = false;
+        const COMPOUND_KEY = 'matematum_compound_settings_v1';
+        const sharedWheels = ['cnt', 'tmin', 'psec'];
+        let ordinaryControls = null, compoundControls = null;
+        let savedCompound = null, wheelSaveTimer = null;
+
+        function sharedControls() {
+            const state = { ops: selectedKeys(), frac: fracMode };
+            for (const key of sharedWheels) state[key] = getWheelValue(key);
+            return state;
+        }
+
+        function readCompound() {
+            try {
+                const raw = localStorage.getItem(COMPOUND_KEY);
+                const s = JSON.parse(raw);
+                if (!s || !Array.isArray(s.ops) || !s.ops.length || s.ops.length > OP_KEYS.length ||
+                    !s.ops.every(op => OP_KEYS.includes(op)) || new Set(s.ops).size !== s.ops.length ||
+                    typeof s.frac !== 'boolean' || !Number.isInteger(s.level) ||
+                    s.level < 0 || s.level >= Compound.names.length ||
+                    ![...sharedWheels, 'terms'].every(key => wheels[key].values.includes(s[key]))) return null;
+                savedCompound = raw;
+                return s;
+            } catch (_) { return null; }
+        }
+
+        function rememberCompound() {
+            clearTimeout(wheelSaveTimer);
+            wheelSaveTimer = null;
+            if (!compoundMode || setupScreen.classList.contains('hidden')) return;
+            compoundControls = { ...sharedControls(), level: currentLevel, terms: getWheelValue('terms') };
+            const raw = JSON.stringify(compoundControls);
+            if (raw === savedCompound) return;
+            try {
+                localStorage.setItem(COMPOUND_KEY, raw);
+                savedCompound = raw;
+            } catch (_) { /* При запрете записи выбор остаётся в памяти до закрытия страницы. */ }
+        }
+
+        function renderOperations() {
+            currentOp = operationKey();
+            document.querySelectorAll('.op-btn').forEach(b => {
+                const active = b.dataset.op === 'mix' ? selectedOps.size === OP_KEYS.length : selectedOps.has(b.dataset.op);
+                b.classList.toggle('active', active); b.setAttribute('aria-pressed', active);
+            });
+        }
+
+        function restoreControls(state) {
+            selectedOps = new Set(state.ops);
+            renderOperations();
+            fracMode = state.frac;
+            const fracButton = document.getElementById('frac-btn');
+            fracButton.classList.toggle('active', fracMode);
+            fracButton.setAttribute('aria-pressed', fracMode);
+            for (const key of sharedWheels) setWheelValue(key, state[key], false);
+            if (compoundMode) {
+                currentLevel = state.level;
+                setWheelValue('terms', state.terms, false);
+            }
+        }
+
         function setOp(op, btn) {
             if (op === 'mix') selectedOps = new Set(selectedOps.size === OP_KEYS.length ? ['mul'] : OP_KEYS);
             else if (selectedOps.has(op)) { if (selectedOps.size > 1) selectedOps.delete(op); }
             else selectedOps.add(op);
-            currentOp = operationKey();
+            renderOperations();
             renderLevels();
-            document.querySelectorAll('.op-btn').forEach(b => {
-                const active = b.dataset.op === 'mix' ? selectedOps.size === 4 : selectedOps.has(b.dataset.op);
-                b.classList.toggle('active', active); b.setAttribute('aria-pressed', active);
-            });
+            rememberCompound();
         }
         function setRange(idx, btn) {
             currentRange = idx;
@@ -1599,15 +1671,15 @@ const Compound = (() => {
             btn.classList.toggle('active', fracMode);
             btn.setAttribute('aria-pressed', fracMode);
             updateSample();
+            rememberCompound();
         }
 
         function toggleCompound(btn) {
+            // Снимок обычного режима нужен только до возврата в него.
+            if (compoundMode) rememberCompound();
+            else ordinaryControls = sharedControls();
             compoundMode = !compoundMode;
             setupScreen.classList.toggle('compound-mode', compoundMode);
-            if (compoundMode && firstCompound) {
-                setWheelValue('terms', 5);
-                firstCompound = false;
-            }
             btn.classList.toggle('active', compoundMode);
             btn.setAttribute('aria-pressed', compoundMode);
             document.getElementById('compound-param').classList.toggle('disabled', !compoundMode);
@@ -1615,16 +1687,24 @@ const Compound = (() => {
             termsPicker.tabIndex = compoundMode ? 0 : -1;
             document.getElementById('ranges').hidden = compoundMode;
             levelPanel.hidden = !compoundMode;
-            if (compoundMode) renderLevels();
-            else showLevels(false);
+            if (compoundMode) {
+                // При первом входе сохраняем прежний старт с 5 числами на 3-м уровне.
+                restoreControls(compoundControls || readCompound() || { ...ordinaryControls, level: 2, terms: 5 });
+                renderLevels();
+                rememberCompound();
+            } else {
+                showLevels(false);
+                restoreControls(ordinaryControls);
+                ordinaryControls = null;
+            }
             queueMenuFit();
         }
 
         // --- ИГРА ---
         function showSetup() {
             cancelSchedule(); cancelErrorFeedback();
-            clearInterval(mainTimerInterval);
-            clearInterval(cardTimerInterval);
+            clearTimeout(clockTimer);
+            isGameRunning = isPaused = false;
             nativeInput.blur();
             setupScreen.classList.remove('hidden');
             gameScreen.classList.add('hidden');
@@ -1636,8 +1716,9 @@ const Compound = (() => {
         }
 
         function startGame() {
+            rememberCompound();
             cancelSchedule(); cancelErrorFeedback();
-            clearInterval(cardTimerInterval);
+            clearTimeout(clockTimer);
             totalProblems = getWheelValue('cnt');
             gameSeconds = getWheelValue('tmin') * 60;
             problemSec = getWheelValue('psec');
@@ -1655,7 +1736,7 @@ const Compound = (() => {
             correctCount = 0;
             isGameRunning = true;
             isPaused = false;
-            isProcessing = false;
+            isProcessing = true;
             sessionStats = { first: 0, fail: 0, wrong: 0, msSum: 0, msCount: 0 };
 
             totalSeconds = 0;
@@ -1668,15 +1749,7 @@ const Compound = (() => {
             resultScreen.classList.add('hidden');
             pauseOverlay.classList.add('hidden');
 
-            clearInterval(mainTimerInterval);
-            mainTimerInterval = setInterval(() => {
-                if (!isPaused && isGameRunning) {
-                    totalSeconds++;
-                    updateMainTimer();
-                    if (gameSeconds > 0 && totalSeconds >= gameSeconds) endGame();
-                }
-            }, 1000);
-
+            gameStartedAt = nowMs();
             nextProblem();
         }
 
@@ -1694,41 +1767,61 @@ const Compound = (() => {
 
         function togglePause() {
             if (!isGameRunning) return;
-            isPaused = !isPaused;
-            if (isPaused) {
+            if (!isPaused) {
+                const now = nowMs();
+                if (!syncClock(now - gameStartedAt)) return;
+                pauseStartedAt = now;
+                isPaused = true;
                 pauseSchedule(); pauseErrorFeedback();
-                clearInterval(cardTimerInterval);
+                clearTimeout(clockTimer);
                 pauseOverlay.classList.remove('hidden');
                 nativeInput.blur();
-                pauseStartedAt = Date.now();
             } else {
+                gameStartedAt += nowMs() - pauseStartedAt;
+                isPaused = false;
                 pauseOverlay.classList.add('hidden');
                 resumeSchedule(); resumeErrorFeedback();
-                if (!isProcessing && roundStartMs) roundPausedMs += Date.now() - pauseStartedAt;
-                if (!isProcessing) {
-                    if (problemSec > 0) startCardCountdown();
-                    nativeInput.focus();
-                }
+                tick();
+                if (isGameRunning) nativeInput.focus();
             }
         }
 
-        function startCardCountdown() {
-            clearInterval(cardTimerInterval);
-            cardTimerEl.classList.remove('hidden');
-            const update = () => {
-                const remMs = pendingRemaining - (Date.now() - pendingStart);
-                const remSec = Math.max(0, Math.ceil(remMs / 1000));
-                cardTimerEl.innerText = remSec;
-                cardTimerEl.classList.toggle('low', remSec <= 5);
-            };
-            update();
-            cardTimerInterval = setInterval(update, 250);
+        // Даже если браузер задержал callback, ответ после срока не засчитывается.
+        // При равенстве двух сроков общий лимит завершает партию без лишнего провала.
+        function syncClock(elapsed) {
+            if (!isGameRunning || isPaused) return false;
+            const end = gameSeconds ? gameSeconds * 1000 : Infinity;
+            const deadline = roundStartMs + problemSec * 1000;
+            totalSeconds = Math.floor(Math.min(elapsed, end) / 1000);
+            updateMainTimer();
+            if (!isProcessing && problemSec && deadline < end && elapsed >= deadline) {
+                onProblemTimeout();
+            }
+            if (elapsed >= end) {
+                endGame();
+                return false;
+            }
+            return true;
+        }
+
+        function tick() {
+            clearTimeout(clockTimer);
+            const elapsed = activeMs();
+            if (!syncClock(elapsed)) return;
+            let delay = 1000 - elapsed % 1000;
+            if (!isProcessing && problemSec) {
+                const left = roundStartMs + problemSec * 1000 - elapsed;
+                const seconds = Math.ceil(left / 1000);
+                cardTimerEl.innerText = seconds;
+                cardTimerEl.classList.toggle('low', seconds <= 5);
+                delay = Math.min(delay, left % 1000 || 1000);
+            }
+            clockTimer = setTimeout(tick, delay);
         }
 
         function nextProblem() {
-            if (!isGameRunning) return;
-            cancelErrorFeedback(); roundFailed = false;
-            isProcessing = false;
+            if (!syncClock(activeMs())) return;
+            cancelErrorFeedback();
 
             if (problemIndex >= totalProblems) {
                 endGame();
@@ -1736,6 +1829,7 @@ const Compound = (() => {
             }
 
             curProblem = roundGenerator();
+            isProcessing = false;
             attempts = attemptsMax;
 
             nativeInput.value = '';
@@ -1754,17 +1848,11 @@ const Compound = (() => {
             progressDisplay.innerText = `${problemIndex + 1}/${totalProblems}`;
 
             cancelSchedule();
-            clearInterval(cardTimerInterval);
-            if (problemSec > 0) {
-                schedule(onProblemTimeout, problemSec * 1000);
-                startCardCountdown();
-            } else {
-                cardTimerEl.classList.add('hidden');
-            }
-
-            roundStartMs = Date.now();
-            roundPausedMs = 0;
-            setTimeout(() => { if (isGameRunning && !isPaused) nativeInput.focus(); }, 50);
+            cardTimerEl.classList.toggle('hidden', !problemSec);
+            roundStartMs = activeMs();
+            tick();
+            // Первое поле получает фокус прямо в обработчике нажатия «Начать».
+            if (isGameRunning && !isPaused) nativeInput.focus();
         }
 
         function fitProblem() {
@@ -1785,18 +1873,16 @@ const Compound = (() => {
             }
         }
 
-        function roundElapsed() {
-            return Date.now() - roundStartMs - roundPausedMs;
-        }
-
         function submitAnswer() {
             handleFormSubmit({ preventDefault: () => {} });
-            nativeInput.focus();
+            if (isGameRunning && !isPaused) nativeInput.focus();
         }
 
         function handleFormSubmit(e) {
             e.preventDefault();
             if (!isGameRunning || isPaused || isProcessing) return;
+            const elapsed = activeMs();
+            if (!syncClock(elapsed) || isProcessing || nativeInput.value === lastWrongValue) return;
 
             const raw = nativeInput.value.trim().replace(/\s/g, '').replace(',', '.');
             if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) return;
@@ -1811,12 +1897,11 @@ const Compound = (() => {
                 cancelErrorFeedback();
                 isProcessing = true;
                 cancelSchedule();
-                clearInterval(cardTimerInterval);
                 nativeInput.classList.remove('input-error');
                 nativeInput.classList.add('input-success');
                 lockedValue = nativeInput.value;
                 if (attempts === attemptsMax) sessionStats.first++;
-                sessionStats.msSum += roundElapsed();
+                sessionStats.msSum += elapsed - roundStartMs;
                 sessionStats.msCount++;
                 finishRound(true);
             } else {
@@ -1825,6 +1910,7 @@ const Compound = (() => {
                 nativeInput.classList.add('input-error');
 
                 const problem = curProblem;
+                if (attempts > 0) nativeInput.select();
                 if (attempts > 0) scheduleErrorFeedback(() => {
                     if (!isGameRunning || isProcessing || curProblem !== problem) return;
                     nativeInput.classList.remove('input-error');
@@ -1833,11 +1919,10 @@ const Compound = (() => {
                 else cancelErrorFeedback();
 
                 if (attempts <= 0) {
-                    roundFailed = true;
                     isProcessing = true;
-                    clearInterval(cardTimerInterval);
+                    lockedValue = nativeInput.value;
                     sessionStats.fail++;
-                    sessionStats.msSum += roundElapsed();
+                    sessionStats.msSum += elapsed - roundStartMs;
                     sessionStats.msCount++;
                     // ПОКАЗ ПРАВИЛЬНОГО ОТВЕТА (БЕЛЫМ)
                     schedule(() => {
@@ -1850,11 +1935,10 @@ const Compound = (() => {
 
         function onProblemTimeout() {
             if (!isGameRunning || isPaused || isProcessing) return;
-            cancelErrorFeedback(); roundFailed = true;
+            cancelErrorFeedback();
             isProcessing = true;
-            clearInterval(cardTimerInterval);
             sessionStats.fail++;
-            sessionStats.msSum += roundElapsed();
+            sessionStats.msSum += problemSec * 1000;
             sessionStats.msCount++;
             revealAnswer();
             schedule(() => finishRound(false), 1500);
@@ -1869,7 +1953,6 @@ const Compound = (() => {
         }
 
         function finishRound(success) {
-            roundFailed = false;
             problemIndex++;
             if (success) correctCount++;
             if (success) {
@@ -1880,34 +1963,38 @@ const Compound = (() => {
         }
 
         function endGame() {
+            if (!isGameRunning) return;
             isGameRunning = false;
             cancelSchedule(); cancelErrorFeedback();
-            clearInterval(mainTimerInterval);
-            clearInterval(cardTimerInterval);
+            clearTimeout(clockTimer);
             nativeInput.blur();
+            pauseOverlay.classList.add('hidden');
             gameScreen.classList.add('hidden');
             resultScreen.classList.remove('hidden');
 
             const ss = sessionStats;
-            const answered = problemIndex + (roundFailed ? 1 : 0);
+            const answered = ss.msCount;
             const avgMs = Math.round(ss.msSum / Math.max(1, ss.msCount));
             const acc = answered > 0 ? Math.round(ss.first / answered * 100) : 0;
 
             document.getElementById('res-mode').innerText = modeName(currentOp, fracMode, sessionTerms);
             document.getElementById('res-mode').classList.toggle('extended-mode', sessionTerms > 2 || currentOp.includes('+'));
             showSetting('res-range', sessionSetting);
-            document.getElementById('final-score').innerText = correctCount + " / " + answered;
-            document.getElementById('final-accuracy').innerText = acc + "%";
+            document.getElementById('final-score').innerText = answered ? correctCount + " / " + answered : '—';
+            document.getElementById('final-accuracy').innerText = answered ? acc + "%" : '—';
             document.getElementById('res-wrong').innerText = ss.wrong;
             document.getElementById('res-fail').innerText = ss.fail;
-            document.getElementById('res-avg').innerText = (avgMs / 1000).toFixed(1) + " с";
+            document.getElementById('res-avg').innerText = answered ? (avgMs / 1000).toFixed(1) + " с" : '—';
             document.getElementById('final-time').innerText = fmtDur(totalSeconds);
 
-            recordSession({
+            const note = document.getElementById('result-note');
+            const ok = answered && recordSession({
                 d: Date.now(), op: currentOp, rg: sessionSetting, fr: fracMode ? 1 : 0, terms: sessionTerms, rounds: answered,
                 first: ss.first, fail: ss.fail, wrong: ss.wrong,
-                avgMs: avgMs, dur: totalSeconds
+                avgMs, totalMs: ss.msSum, dur: totalSeconds
             });
+            note.hidden = !!ok;
+            note.textContent = ok ? '' : answered ? 'Не удалось сохранить результат в историю.' : 'Время вышло. Завершённых примеров нет.';
         }
 
         // === СТАТИСТИКА ===
@@ -1921,27 +2008,73 @@ const Compound = (() => {
             return modeName(op, fr, terms, settingName(rg, true));
         }
         function loadStats() {
+            const empty = { sessions: [], agg: {} };
             try {
-                const o = JSON.parse(localStorage.getItem(STATS_KEY));
-                if (o && Array.isArray(o.sessions) && o.agg && typeof o.agg === 'object') return o;
-            } catch (e) {}
-            return { sessions: [], agg: {} };
+                const raw = localStorage.getItem(STATS_KEY);
+                if (raw == null) return empty;
+                const o = JSON.parse(raw);
+                if (!o || !Array.isArray(o.sessions) || !o.agg || typeof o.agg !== 'object' || Array.isArray(o.agg)) {
+                    return { ...empty, readOnly: true };
+                }
+                // Данные v5–v9. В HTML попадают только проверенные числа и коды.
+                const natural = n => Number.isSafeInteger(n) && n >= 0;
+                const mode = k => typeof k === 'string' && (k === 'mix' || k.split('+').every(x => OP_KEYS.includes(x)));
+                const range = r => (typeof r === 'string' || typeof r === 'number') && /^(?:[0-4]|L[1-5])$/.test(r);
+                const valid = x => x && natural(x.d) && x.d <= 8640000000000000 && mode(x.op) && range(x.rg) &&
+                    (x.terms === undefined || (natural(x.terms) && x.terms >= 2 && x.terms <= 10)) &&
+                    [undefined, false, true, 0, 1].includes(x.fr) &&
+                    [x.rounds, x.first, x.fail, x.wrong, x.avgMs, x.dur].every(natural) &&
+                    x.first + x.fail <= x.rounds && (x.totalMs === undefined || natural(x.totalMs));
+                const sessions = o.sessions.filter(valid);
+                if (sessions.length !== o.sessions.length) {
+                    o.sessions = sessions;
+                    o.readOnly = true;
+                }
+                for (const [key, a] of Object.entries(o.agg)) {
+                    const [month, op, rg, fr, terms, ...extra] = key.split('|');
+                    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || !mode(op) || !range(rg) ||
+                        !['0','1'].includes(fr) || (terms !== undefined && !/^([3-9]|10)$/.test(terms)) ||
+                        extra.length || !a || ![a.s, a.r, a.first, a.wrong, a.msSum, a.dur].every(natural) ||
+                        a.s < 1 || a.first > a.r) {
+                        delete o.agg[key];
+                        o.readOnly = true;
+                    }
+                }
+                return o;
+            } catch (_) {
+                return { ...empty, readOnly: true };
+            }
         }
         function saveStats(st) {
-            try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (e) {}
+            if (st.readOnly) return false;
+            try {
+                localStorage.setItem(STATS_KEY, JSON.stringify(st));
+                return true;
+            } catch (_) { return false; }
         }
         function foldIntoAgg(st, sess) {
             const dt = new Date(sess.d);
             const key = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '|' + sess.op + '|' + sess.rg + '|' + (sess.fr ? 1 : 0) + (sess.terms > 2 ? '|' + sess.terms : '');
             const a = st.agg[key] || (st.agg[key] = { s: 0, r: 0, first: 0, wrong: 0, msSum: 0, dur: 0 });
+            // До v9 в архив писали лишь сумму средних по партиям. Восстановить
+            // веса после объединения нескольких старых партий уже невозможно.
+            if (!a.r || a.s === 1 && a.timedRounds !== a.r) {
+                a.totalMs = a.msSum * a.r;
+                a.timedRounds = a.r;
+            }
+            if (a.timedRounds === a.r && Number.isSafeInteger(a.totalMs) && a.totalMs >= 0) {
+                a.totalMs += sess.totalMs ?? sess.avgMs * sess.rounds;
+                a.timedRounds += sess.rounds;
+            }
             a.s++; a.r += sess.rounds; a.first += sess.first; a.wrong += sess.wrong;
             a.msSum += sess.avgMs; a.dur += sess.dur;
         }
         function recordSession(rec) {
             const st = loadStats();
+            if (st.readOnly) return false;
             st.sessions.push(rec);
             while (st.sessions.length > STATS_CAP) foldIntoAgg(st, st.sessions.shift());
-            saveStats(st);
+            return saveStats(st);
         }
         function fmtDate(ts) {
             const d = new Date(ts);
@@ -1952,6 +2085,7 @@ const Compound = (() => {
             return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
         }
         function showStats() {
+            rememberCompound();
             renderStats();
             setupScreen.classList.add('hidden');
             statsScreen.classList.remove('hidden');
@@ -2003,24 +2137,26 @@ const Compound = (() => {
         function deleteSession(ts) {
             const st = loadStats();
             const i = st.sessions.findIndex(sess => sess.d === ts);
-            if (i >= 0) { st.sessions.splice(i, 1); saveStats(st); }
-            renderStats();
+            if (i >= 0) st.sessions.splice(i, 1);
+            renderStats(i >= 0 && !saveStats(st));
         }
         function deleteAgg(key) {
             const st = loadStats();
             delete st.agg[key];
-            saveStats(st);
-            renderStats();
+            renderStats(!saveStats(st));
         }
 
-        function renderStats() {
+        function renderStats(writeFailed = false) {
             disarmDelete();
             const st = loadStats();
             const det = st.sessions;
             const aggEntries = Object.entries(st.agg).sort((x, y) => y[0].localeCompare(x[0]));
             const listEl = document.getElementById('stats-list');
+            const warning = st.readOnly ? '<div class="hempty">Часть истории недоступна. Запись отключена, чтобы сохранить данные.</div>'
+                : writeFailed ? '<div class="hempty">Не удалось удалить запись.</div>' : '';
+            const remove = st.readOnly ? '' : '<button class="hdel" data-label="✕" aria-label="Удалить">✕</button>';
             if (!det.length && !aggEntries.length) {
-                listEl.innerHTML = '<div class="hempty">Сыграй партию — она появится здесь</div>';
+                listEl.innerHTML = warning || '<div class="hempty">Сыграй партию — она появится здесь</div>';
                 return;
             }
             let html = det.slice().reverse().map(x => {
@@ -2029,20 +2165,23 @@ const Compound = (() => {
                     '<div class="hmain"><b>' + sessTitle(x.op, x.rg, x.fr, x.terms || 2) + '</b>' +
                     '<span>' + fmtDate(x.d) + ' · ' + x.rounds + ' примеров · ' + (x.avgMs / 1000).toFixed(1) + ' с/пример</span></div>' +
                     '<div class="hacc">' + a + '%</div>' +
-                    '<button class="hdel" data-label="✕">✕</button></div>';
+                    remove + '</div>';
             }).join('');
             html += aggEntries.map(([key, a]) => {
                 const parts = key.split('|');
                 const ym = parts[0], op = parts[1], rg = parts[2], fr = +parts[3] || 0;
                 const yy = ym.split('-')[0], mm = ym.split('-')[1];
                 const acc2 = a.r ? Math.round(a.first / a.r * 100) : 0;
+                const weighted = a.timedRounds === a.r && Number.isSafeInteger(a.totalMs) && a.totalMs >= 0;
+                const time = !a.r ? '—' : weighted ? (a.totalMs / a.r / 1000).toFixed(1) + ' с/пример'
+                    : (a.msSum / a.s / 1000).toFixed(1) + ' с · среднее по партиям';
                 return '<div class="hrow agg" data-agg="' + key + '">' +
                     '<div class="hmain"><b>' + MONTHS_RU[+mm - 1] + ' ' + yy + ' · ' + sessTitle(op, rg, fr, +parts[4] || 2) + '</b>' +
-                    '<span>Архив · ' + a.s + ' сессий · ' + (a.msSum / a.s / 1000).toFixed(1) + ' с/пример</span></div>' +
+                    '<span>Архив · ' + a.s + ' сессий · ' + time + '</span></div>' +
                     '<div class="hacc">' + acc2 + '%</div>' +
-                    '<button class="hdel" data-label="✕">✕</button></div>';
+                    remove + '</div>';
             }).join('');
-            listEl.innerHTML = html;
+            listEl.innerHTML = warning + html;
         }
 
         document.getElementById('stats-list').addEventListener('click', e => {
@@ -2102,7 +2241,25 @@ const Compound = (() => {
             }
             function idx() { return Math.max(0, Math.min(values.length - 1, Math.round(list.scrollTop / WH_ITEM))); }
             let raf = null;
-            list.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { render(); if (list.clientHeight) picker.dataset.current = values[idx()]; raf = null; }); });
+            list.addEventListener('scroll', () => {
+                if (raf) return;
+                raf = requestAnimationFrame(() => {
+                    raf = null;
+                    if (!list.clientHeight) return;
+                    render();
+                    const value = values[idx()];
+                    if (+picker.dataset.current === value) return;
+                    picker.dataset.current = value;
+                    // При инерционной прокрутке не пишем на диск на каждом кадре.
+                    if (compoundMode) {
+                        clearTimeout(wheelSaveTimer);
+                        wheelSaveTimer = setTimeout(rememberCompound, 150);
+                    }
+                });
+            });
+            list.addEventListener('scrollend', () => {
+                if (compoundMode && list.clientHeight) rememberCompound();
+            });
             const startIdx = Math.max(0, values.indexOf(def));
             list.scrollTop = startIdx * WH_ITEM;
             picker.dataset.current = values[startIdx];
@@ -2115,13 +2272,14 @@ const Compound = (() => {
             if (w.list.clientHeight) w.picker.dataset.current = w.values[i];
             return +w.picker.dataset.current;
         }
-        function setWheelValue(key, v) {
+        function setWheelValue(key, v, remember = true) {
             const w = wheels[key]; if (!w) return;
             let i = w.values.indexOf(v);
             if (i < 0) { i = 0; let best = Infinity; w.values.forEach((val, j) => { const d = Math.abs(val - v); if (d < best) { best = d; i = j; } }); }
             w.list.scrollTop = i * WH_ITEM;
             w.picker.dataset.current = w.values[i];
             w.render();
+            if (remember && compoundMode) rememberCompound();
         }
         document.querySelectorAll('.picker').forEach(buildWheelPicker);
         const termsObserver = new MutationObserver(() => {
@@ -2144,10 +2302,21 @@ const Compound = (() => {
         }
         queueMenuFit();
 
+        // При сворачивании и возврате из фона продолжаем только по нажатию.
+        function autoPause() {
+            if (isGameRunning && !isPaused) togglePause();
+        }
+        function onLeavePage() {
+            rememberCompound();
+            autoPause();
+        }
+        document.addEventListener('visibilitychange', () => { if (document.hidden) onLeavePage(); });
+        window.addEventListener('pagehide', onLeavePage);
+
         // Автопауза при повороте в альбомную ориентацию
         const landscapeMq = window.matchMedia('(orientation: landscape)');
         landscapeMq.addEventListener('change', () => {
-            if (landscapeMq.matches && isGameRunning && !isPaused) togglePause();
+            if (landscapeMq.matches) autoPause();
         });
 
         // Офлайн-кэш: мгновенный запуск со второго открытия
@@ -2157,6 +2326,6 @@ const Compound = (() => {
             });
         }
     </script>
-    <!-- matematum-ready-8 -->
+    <!-- matematum-ready-10 -->
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Matematum. Генератор и интерфейс поставляются в одном HTML.
 // При смене версии меняем и метку в index.html, и RELEASE здесь.
-const RELEASE = 8;
+const RELEASE = 10;
 const CACHE = 'matematum-v' + RELEASE + '-levels';
 const root = new URL('./', self.location.href).href;
 const page = new URL('index.html', root).href;
@@ -12,18 +12,35 @@ async function loadPage() {
     if (!response.ok) throw new Error('Не удалось получить игру');
     const html = await response.clone().text();
     const marker = `<meta name="matematum-release" content="${RELEASE}">`;
-    const end = html.indexOf(`<!-- matematum-ready-${RELEASE} -->`);
-    if (!html.includes(marker) || !html.includes('<script id="compound-generator">') ||
-        end < 0 || !html.includes('</html>', end)) {
-        throw new Error('Неполная или другая версия игры');
+    let from = 0;
+    for (const part of [marker, '<script id="compound-generator">', 'const Compound =',
+        'const Ordinary =', '/* GEN:END */', 'function rememberCompound()', 'function startGame()', 'function syncClock(',
+        'function recordSession(', `<!-- matematum-ready-${RELEASE} -->`, '</html>']) {
+        const i = html.indexOf(part, from);
+        if (i < 0) throw new Error('Неполная или другая версия игры');
+        from = i + part.length;
     }
     return response;
 }
+
+async function loadManifest() {
+    const response = await fetch(manifest, { cache: 'reload' });
+    if (!response.ok) throw new Error('Не удалось получить манифест');
+    // Иногда вместо JSON хостинг возвращает HTML с кодом 200.
+    const info = await response.clone().json();
+    if (info?.name !== 'Matematum' || ![root, page].includes(new URL(info.start_url, root).href) ||
+        !Array.isArray(info.icons) || !info.icons.some(icon => icon?.src)) {
+        throw new Error('Неверный манифест игры');
+    }
+    return response;
+}
+
 async function install() {
     // При неполной публикации активный кэш остаётся на месте.
     const response = await loadPage();
+    const metadata = await loadManifest();
     const cache = await caches.open(CACHE);
-    await cache.add(new Request(manifest, { cache: 'reload' }));
+    await cache.put(manifest, metadata);
     await cache.put(page, response);
     await self.skipWaiting();
 }
@@ -37,12 +54,13 @@ async function activate() {
         try {
             const old = await caches.open(name);
             if (!await old.match(page) && !await old.match(root)) continue;
-            for (const req of await old.keys()) {
+            const requests = await old.keys();
+            for (const req of requests) {
                 if (isFont(req.url) && !await current.match(req)) {
                     await current.put(req, await old.match(req));
                 }
             }
-            await caches.delete(name);
+            if (requests.every(req => isFont(req.url) || req.url.startsWith(root))) await caches.delete(name);
         } catch (_) { /* Если перенос прервался, сохраняем старый кэш. */ }
     }
     await self.clients.claim();
@@ -64,9 +82,10 @@ self.addEventListener('fetch', event => {
     // Оба адреса игры и запросы с параметрами используют одну копию HTML.
     const address = url.origin + url.pathname;
     const html = address === root || address === page;
-    const key = html ? page : req;
-    const cached = caches.open(CACHE).then(c => c.match(key, { ignoreSearch: !font })).catch(() => undefined);
-    const refresh = () => (html ? loadPage() : fetch(req)).then(res => store(key, res));
+    const metadata = address === manifest;
+    const key = html ? page : metadata ? manifest : req;
+    const cached = caches.open(CACHE).then(c => c.match(key)).catch(() => undefined);
+    const refresh = () => (html ? loadPage() : metadata ? loadManifest() : fetch(req)).then(res => store(key, res));
     // При открытии сохранённая версия сразу доступна, а проверка обновления
     // не может записать поверх неё старый или оборванный HTML.
     const pending = font ? cached.then(hit => hit || refresh()) : refresh();
